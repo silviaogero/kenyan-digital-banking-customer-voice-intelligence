@@ -1,0 +1,54 @@
+# ==========================================
+# 1. Raw & Sensitive Datasets (CRITICAL)
+# ==========================================
+# Exclude raw Play Store scrape containing userName / userImage
+kenyan_banking_reviews_3banks_raw.csv
+data/raw/
+*_raw.csv
+*_unmasked.csv
+
+# ==========================================
+# 2. Python & Virtual Environments
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+ENV/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ==========================================
+# 3. Jupyter Notebook Checkpoints
+# ==========================================
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# ==========================================
+# 4. Streamlit & Environment Secrets
+# ==========================================
+.streamlit/secrets.toml
+.env
+*.env
+
+# ==========================================
+# 5. Unselected / Intermediate Model Artefacts
+# ==========================================
+# Keep only the final selected pipeline if needed for Streamlit deployment;
+# ignore heavy cached multilingual embeddings or intermediate checkpoints
+models/checkpoints/
+embeddings_cache/
+*.h5
+*.bin
+
+# ==========================================
+# 6. OS & IDE Files (Windows / macOS / VS Code)
+# ==========================================
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store

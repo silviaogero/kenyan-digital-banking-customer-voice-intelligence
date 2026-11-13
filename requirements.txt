@@ -1,0 +1,27 @@
+# Core Data Manipulation & Scraping
+pandas==3.1.0
+numpy==2.4.6
+google-play-scraper==1.2.7
+
+# Exploratory Data Visualisation
+matplotlib==3.11.2
+seaborn==0.13.2
+plotly==5.9.0
+
+# NLP, Text Processing, Emojis & Sentiment
+nltk==3.8.1
+emoji==2.16.0
+vaderSentiment==3.3.2
+
+# Supervised Machine Learning & Model Explainability
+scikit-learn==1.9.1
+joblib==1.6.0
+lime==0.2.0.1
+
+# Deployment & Interactive Dashboard
+streamlit==1.67.0
+
+# Development & Notebooks
+jupyter==1.0.0
+jupyterlab==4.0.11
+ipykernel==6.28.0
