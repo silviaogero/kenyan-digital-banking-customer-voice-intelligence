@@ -1,0 +1,27 @@
+Expression,Language_Style,Corpus_Count,Contextual_Meaning,Polarity,Primary_Category_Link,TFIDF_Normalized_Expansion
+bure kabisa,Kiswahili,3,Completely useless / total waste of time,Strong Negative,APP_PERFORMANCE / LOGIN_AUTHENTICATION,bure_kabisa completely useless
+inakataa,Kiswahili,2,Refuses to work / rejects user input,Negative,APP_PERFORMANCE,inakataa refuses not working
+nkt,Kenyan Slang,2,Clicking tongue in frustration or disgust,Negative,APP_PERFORMANCE / CUSTOMER_SUPPORT,nkt frustrated disgusted
+ngori kuruka,Sheng,1,Super dope / works exceptionally well,Strong Positive,POSITIVE_EXPERIENCE,ngori_kuruka very good excellent
+haina madelays,Code-Switched Sheng,1,Has no delays / fast execution,Positive,POSITIVE_EXPERIENCE,haina_madelays no delays fast
+inabore,Code-Switched Sheng,1,It is annoying / frustrating (ina + bore),Negative,APP_PERFORMANCE,inabore frustrating annoying
+ndo upate... bana,Sheng,1,"Waiting hours just to get service, man",Negative,APP_PERFORMANCE / CUSTOMER_SUPPORT,ndo_upate just to get
+haifunguki,Kiswahili,1,Fails to open / crashes on launch,Negative,APP_PERFORMANCE,haifunguki fails to open crashing
+wasee wa coop,Sheng,1,Co-op Bank staff / support agents,Neutral / Negative,APP_PERFORMANCE / CUSTOMER_SUPPORT,wasee_wa_coop bank staff
+mnachosha jameni,Kiswahili,1,"You people are exhausting us, honestly",Negative,LOGIN_AUTHENTICATION / CUSTOMER_SUPPORT,mnachosha_jameni frustrating exhausting
+siezi ata kopa,Kiswahili / Sheng,1,I cannot even borrow a loan,Negative,SERVICE_LIMITATIONS,siezi_ata_kopa cannot borrow loan
+hio si jabaa,Sheng,1,Isn't that a bluff / hot air / fake promise?,Negative,SERVICE_LIMITATIONS,hio_si_jabaa false promise
+kila time ni,Code-Switched,1,Every single time it just says...,Negative,LOGIN_AUTHENTICATION,kila_time_ni every time
+mama kibanda,Kenyan Idiom,1,Roadside kiosk vendor (sarcastic critique of app build),Strong Negative,LOGIN_AUTHENTICATION,mama_kibanda poor quality
+chonga viazi,Sheng Idiom,1,Go broke waiting / completely unreliable service,Strong Negative,SERVICE_LIMITATIONS,chonga_viazi unreliable
+mumeshindwa ku run,Code-Switched,1,You have failed to run online services,Negative,SERVICE_LIMITATIONS,mumeshindwa failed unable
+walai,Sheng / Swahili,1,I swear / honestly (threat to switch banks),Negative,LOGIN_AUTHENTICATION,walai honestly
+manze / eeeei,Sheng Exclamation,2,Exclamation of frustration and exhaustion,Negative,LOGIN_AUTHENTICATION / APP_PERFORMANCE,manze frustrated
+safi kabisa,Kiswahili,1,Very clean / works very well,Positive,POSITIVE_EXPERIENCE,safi_kabisa very good clean
+hapo sawa,Kiswahili / Sheng,1,Right on point / works great,Positive,POSITIVE_EXPERIENCE,hapo_sawa good working well
+tamam,Swahili / Coastal,1,Fine / working well,Positive,POSITIVE_EXPERIENCE,tamam good fine
+benki mkononi,Kiswahili,1,Banking in the palm of your hand,Positive,POSITIVE_EXPERIENCE,benki_mkononi convenient mobile banking
+bora kw zote,Kiswahili,1,The best bank of all,Positive,POSITIVE_EXPERIENCE,bora_kwa_zote best bank
+ikora neza cyane,Kinyarwanda,1,Works very well indeed,Positive,POSITIVE_EXPERIENCE,ikora_neza_cyane works very well
+wabula mutama,Luganda,1,Frustrated complaint from Uganda user,Negative,APP_PERFORMANCE,wabula_mutama frustrating issue
+ne fonctionne pas,French,1,Does not work,Negative,APP_PERFORMANCE,ne_fonctionne_pas not working
