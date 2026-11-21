@@ -1,0 +1,24 @@
+app_name,primary_category,experience_group,review_count,pct_of_app_reviews
+Equity Mobile,APP_PERFORMANCE,Reported Problem,24,6.0
+Equity Mobile,CUSTOMER_SUPPORT,Reported Problem,4,1.0
+Equity Mobile,FEES_CHARGES,Reported Problem,3,0.75
+Equity Mobile,LOGIN_AUTHENTICATION,Reported Problem,12,3.0
+Equity Mobile,OTHER / UNCLEAR,Other / Unclear,12,3.0
+Equity Mobile,POSITIVE_EXPERIENCE,Positive Experience,329,82.25
+Equity Mobile,SERVICE_LIMITATIONS,Reported Problem,10,2.5
+Equity Mobile,TRANSACTION_ISSUES,Reported Problem,6,1.5
+KCB Mobile,APP_PERFORMANCE,Reported Problem,71,17.75
+KCB Mobile,CUSTOMER_SUPPORT,Reported Problem,2,0.5
+KCB Mobile,FEES_CHARGES,Reported Problem,1,0.25
+KCB Mobile,LOGIN_AUTHENTICATION,Reported Problem,37,9.25
+KCB Mobile,OTHER / UNCLEAR,Other / Unclear,17,4.25
+KCB Mobile,POSITIVE_EXPERIENCE,Positive Experience,236,59.0
+KCB Mobile,SERVICE_LIMITATIONS,Reported Problem,24,6.0
+KCB Mobile,TRANSACTION_ISSUES,Reported Problem,12,3.0
+MCo-opCash,APP_PERFORMANCE,Reported Problem,115,28.75
+MCo-opCash,CUSTOMER_SUPPORT,Reported Problem,15,3.75
+MCo-opCash,LOGIN_AUTHENTICATION,Reported Problem,90,22.5
+MCo-opCash,OTHER / UNCLEAR,Other / Unclear,37,9.25
+MCo-opCash,POSITIVE_EXPERIENCE,Positive Experience,123,30.75
+MCo-opCash,SERVICE_LIMITATIONS,Reported Problem,13,3.25
+MCo-opCash,TRANSACTION_ISSUES,Reported Problem,7,1.75
