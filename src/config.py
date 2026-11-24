@@ -30,8 +30,8 @@ PROCESSED_CSV = PROCESSED_DIR / "kenyan_banking_reviews_processed.csv"
 
 ANNOTATION_SAMPLE_CSV = LABELLED_DIR / "kenyan_banking_reviews_annotation_sample_1200.csv"
 ANNOTATION_XLSX = LABELLED_DIR / "kenyan_banking_reviews_annotation.xlsx"
+ANNOTATION_RECONCILED_XLSX = LABELLED_DIR / "kenyan_banking_reviews_annotation_reconciled.xlsx"
 ANNOTATION_REPAIRED_XLSX = LABELLED_DIR / "kenyan_banking_reviews_annotation_repaired.xlsx"
-GOLD_LABELS_CSV = LABELLED_DIR / "kenyan_banking_reviews_gold_labels.csv"
 QA_ANNOTATOR_A_XLSX = LABELLED_DIR / "quality_assessment_annotater_A.xlsx"
 QA_ANNOTATOR_B_XLSX = LABELLED_DIR / "quality_assessment_annotater_B.xlsx"
 
@@ -52,6 +52,15 @@ CATEGORIES = [
     "APP_PERFORMANCE",
     "TRANSACTION_ISSUES",
     "FEES_CHARGES",
+    "CUSTOMER_SUPPORT",
+    "SERVICE_LIMITATIONS",
+    "POSITIVE_EXPERIENCE",
+    "OTHER / UNCLEAR",
+]
+RECONCILED_CATEGORIES = [
+    "LOGIN_AUTHENTICATION",
+    "APP_PERFORMANCE",
+    "TRANSACTION_ISSUES",
     "CUSTOMER_SUPPORT",
     "SERVICE_LIMITATIONS",
     "POSITIVE_EXPERIENCE",
