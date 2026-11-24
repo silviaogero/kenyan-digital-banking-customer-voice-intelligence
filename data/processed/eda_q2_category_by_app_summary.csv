@@ -1,0 +1,22 @@
+app_name,primary_category,experience_group,review_count,pct_of_app_reviews
+Equity Mobile,APP_PERFORMANCE,Reported Problem,24,6.0
+Equity Mobile,CUSTOMER_SUPPORT,Reported Problem,4,1.0
+Equity Mobile,LOGIN_AUTHENTICATION,Reported Problem,13,3.25
+Equity Mobile,OTHER / UNCLEAR,Other / Unclear,9,2.25
+Equity Mobile,POSITIVE_EXPERIENCE,Positive Experience,332,83.0
+Equity Mobile,SERVICE_LIMITATIONS,Reported Problem,10,2.5
+Equity Mobile,TRANSACTION_ISSUES,Reported Problem,8,2.0
+KCB Mobile,APP_PERFORMANCE,Reported Problem,67,16.75
+KCB Mobile,CUSTOMER_SUPPORT,Reported Problem,2,0.5
+KCB Mobile,LOGIN_AUTHENTICATION,Reported Problem,36,9.0
+KCB Mobile,OTHER / UNCLEAR,Other / Unclear,18,4.5
+KCB Mobile,POSITIVE_EXPERIENCE,Positive Experience,236,59.0
+KCB Mobile,SERVICE_LIMITATIONS,Reported Problem,28,7.0
+KCB Mobile,TRANSACTION_ISSUES,Reported Problem,13,3.25
+MCo-opCash,APP_PERFORMANCE,Reported Problem,109,27.25
+MCo-opCash,CUSTOMER_SUPPORT,Reported Problem,15,3.75
+MCo-opCash,LOGIN_AUTHENTICATION,Reported Problem,95,23.75
+MCo-opCash,OTHER / UNCLEAR,Other / Unclear,36,9.0
+MCo-opCash,POSITIVE_EXPERIENCE,Positive Experience,123,30.75
+MCo-opCash,SERVICE_LIMITATIONS,Reported Problem,15,3.75
+MCo-opCash,TRANSACTION_ISSUES,Reported Problem,7,1.75

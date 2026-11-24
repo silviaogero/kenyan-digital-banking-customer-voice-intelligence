@@ -4,6 +4,8 @@
 # Exclude raw Play Store scrape containing userName / userImage
 kenyan_banking_reviews_3banks_raw.csv
 data/raw/
+data/processed
+data/interim/
 *_raw.csv
 *_unmasked.csv
 
