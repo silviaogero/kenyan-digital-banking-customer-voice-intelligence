@@ -1,58 +1,111 @@
-
 ## Tableau Dashboards
 
-### Project
-Kenyan Digital Banking Customer Voice Intelligence
-
 ### Overview
-This directory contains interactive Tableau dashboards developed to visualize and communicate findings from the project's Exploratory Data Analysis (EDA)
 
-The dashboards aim to provide insights into customer satisfaction, recurring complaints, and the relationship between customer ratings and reported banking experiences across Kenyan digital banking applications
+This directory contains interactive Tableau dashboards developed to visualize, explore, and communicate findings from the project's Exploratory Data Analysis (EDA)
 
-## Dashboards
+The dashboards provide insights into customer satisfaction trends, recurring complaints, and the relationship between numerical customer ratings and written banking experiences across Kenyan digital banking applications
 
-### 1. Customer Satisfaction Trends
-Analyzes changes in customer reviews, ratings, and satisfaction over time
+The visualizations are designed to communicate key findings, identify recurring customer experience challenges, and support data-driven recommendations
 
-### 2. Customer Complaints Analysis
-Examines frequently reported customer issues and their distribution across banking applications
+**[Explore the Interactive Dashboards on Tableau Public](https://public.tableau.com/app/profile/kevin.ngunjiri/viz/KenyanDigitalBankingCustomerVoiceIntelligence/DB1-CustomerSatisfactionAnalysis)**
 
-### 3. Customer Ratings and Review Relationships
-Investigates the relationship between customer ratings, review sentiment, and reported issues
+The dashboards cover:
 
-### 4. Executive Overview
-Presents a consolidated view of key findings and insights from the three EDA questions
+1. **Customer Satisfaction Trends** – EDA 1
+2. **Customer Complaints Analysis** – EDA 2
+3. **Customer Ratings and Review Relationships** – EDA 3
+
+### Dashboards
+
+#### 1. Customer Satisfaction Trends (EDA 1)
+
+**Business Question:** How have customer complaints and satisfaction changed over time?
+
+Examines customer satisfaction patterns and changes in review activity over time
+
+Key visualizations:
+- Monthly customer review volume by banking application.
+- Average customer ratings over time.
+- Trends in negative customer feedback.
+- Customer satisfaction distribution by application.
+- Average ratings across application versions.
+
+#### 2. Customer Complaints Analysis (EDA 2)
+
+**Business Question:** What are the most frequently reported customer issues, and how do they differ across the three mobile banking applications?
+
+Identifies recurring customer complaints and compares issue distributions across the banking applications
+
+Key visualizations:
+- Overall distribution of annotated review categories
+- Frequency of reported customer complaints
+- Comparison of positive experiences and reported problems
+- Distribution of issue categories across banking applications
+
+### 3. Customer Ratings and Review Relationships (EDA 3)
+
+**Business Question:** What kind of relationship exists between customer ratings and issues expressed in written reviews?
+
+Investigates how numerical customer ratings align with written customer experiences and issue classifications
+
+Key visualizations:
+- Average customer ratings by issue category
+- Rating distribution across issue categories
+- Percentage of negative ratings by issue category
+- Comparison of written experience categories and numerical rating groups
+- Potential inconsistencies between written feedback and numerical ratings
 
 ## Data Sources
 
-The dashboards use processed datasets generated from the project's EDA notebook
+The dashboards use processed datasets generated during the project's EDA and data preparation stages
 
-Data location: `data/processed/`
+**Data location:** `data/processed/`
 
-### Datasets
-- `eda_q1_cleaned_reviews.csv`
-- `eda_q1_monthly_trends.csv`
-- `eda_q2_cleaned_annotations.csv`
-- `eda_q2_category_by_app_summary.csv`
-- `eda_q3_cleaned_ratings.csv`
-- `eda_q3_category_rating_summary.csv`
+## Datasets Used
+
+| Dataset | Description |
+|---|---|
+| `eda_q1_cleaned_reviews.csv` | Cleaned customer reviews used for satisfaction analysis |
+| `eda_q1_monthly_trends.csv` | Aggregated monthly review and satisfaction metrics |
+| `eda_q2_cleaned_annotations.csv` | Annotated customer reviews used for complaint analysis |
+| `eda_q2_category_by_app_summary.csv` | Aggregated issue category distribution by application |
+| `eda_q3_cleaned_ratings.csv` | Cleaned reviews containing numerical ratings and issue classifications |
+| `eda_q3_category_rating_summary.csv` | Aggregated rating statistics by issue category |
 
 ## Directory Structure
 
 ```text
 tableau/
-├── workbooks/       # Tableau workbook files
-├── dashboards/      # Dashboard screenshots and previews
-├── exports/         # PDF and image exports
-└── README.md        # Tableau documentation
+├── workbooks/
+│   └── kenyan_digital_banking_customer_voice.twbx
+│
+├── exports/
+│   ├── db1_customer_satisfaction/
+│   ├── db2_customer_complaints/
+│   └── db3_ratings_relationships/
+│
+└── README.md
 ```
 
+### Directory Contents
 
-## Development Branch
-`ft-tableau-dashboard`
+- **workbooks/** – Contains the packaged Tableau workbook with the three interactive dashboards
+- **exports/** – Contains exported dashboard files, these are images of the dashboard files, organized by EDA question
+- **README.md** – Provides documentation of the Tableau dashboards, data sources, and project structure
 
-## Deliverables
-- Interactive Tableau dashboards
-- Tableau workbook files
-- Dashboard screenshots and exports
-- Dashboard documentation
+### Accessing the Dashboards
+
+1. Navigate to the `workbooks/` directory
+2. Open `kenyan_digital_banking_customer_voice.twbx` using Tableau Desktop or Tableau Public
+3. Navigate between the three dashboard tabs to explore the visualizations
+4. Use available filters and interactive features to explore the findings
+
+Exported dashboard previews are available in the respective subdirectories under `exports/`
+
+## Development Information
+
+**Development Branch:** `ft-tableau-dashboard`
+
+**Visualization Tool:** Tableau Public
+
