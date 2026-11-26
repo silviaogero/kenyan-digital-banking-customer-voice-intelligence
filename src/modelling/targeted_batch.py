@@ -1,4 +1,4 @@
-﻿"""Batch 2: a targeted, mostly negative annotation batch for the weak categories.
+"""Batch 2: a targeted, mostly negative annotation batch for the weak categories.
 
 Why a second batch
 ------------------
@@ -75,6 +75,14 @@ VAGUE_NEGATIVE = (
 )
 VAGUE_MAX_WORDS = 14
 
+LOGIN_AUTHENTICATION = "LOGIN_AUTHENTICATION"
+SERVICE_LIMITATIONS = "SERVICE_LIMITATIONS"
+SERVICE_WORDS = (
+    r"should add|please add|add (?:a |an |the )?(?:feature|option)|feature|option|limit|cannot|can't|"
+    r"can not|unable|not able|no option|missing|lacks?|only allows?|not allow|increase|overdraft|"
+    r"loan|statement|international|language|dark mode|not available|unavailable|not supported"
+)
+
 
 def _has(text: pd.Series, pattern: str) -> pd.Series:
     return text.str.contains(pattern, regex=True)
@@ -104,6 +112,8 @@ def class_scores(pool: pd.DataFrame, model, text_column: str = "content") -> tup
     words = text.str.split().str.len()
     vague = _has(text, VAGUE_NEGATIVE) & ~any_specific & (words <= VAGUE_MAX_WORDS)
     scores[OTHER_UNCLEAR] = vague * 1.0 + 2.0 * p(OTHER_UNCLEAR) + (words <= 8) * 0.25
+    scores[LOGIN_AUTHENTICATION] = _has(text, LOGIN_WORDS) * 1.0 + 2.0 * p(LOGIN_AUTHENTICATION)
+    scores[SERVICE_LIMITATIONS] = _has(text, SERVICE_WORDS) * 1.0 + 2.0 * p(SERVICE_LIMITATIONS)
     return scores, margin
 
 
@@ -159,7 +169,7 @@ def suggest_targeted_batch(model, pool: pd.DataFrame, size: int = 200, quotas: d
             chosen[i] = (cls, f"targeted: {cls} (app balance)")
             remaining[cls] -= 1
             taken += 1
-
+            
     # 2. Fill each category quota, scarcest category first.
     for cls in sorted(quotas, key=lambda c: quotas[c]):
         for i in adjusted[cls].sort_values(ascending=False).index:
