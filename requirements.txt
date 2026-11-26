@@ -2,26 +2,37 @@
 pandas==2.3.3
 numpy==1.26.4
 google-play-scraper==1.2.7
+openpyxl==3.1.5          # read/write the annotation .xlsx workbooks
 
 # Exploratory Data Visualisation
 matplotlib==3.11.2
 seaborn==0.13.2
 plotly==5.9.0
+wordcloud>=1.9.3         # word clouds in the EDA notebook
+pillow>=10.0             # image handling (notebook 02, word clouds)
 
 # NLP, Text Processing, Emojis & Sentiment
 nltk==3.8.1
 emoji==2.16.0
 vaderSentiment==3.3.2
 
+# Statistics
+scipy>=1.13              # statistical tests in the EDA notebook
+
 # Supervised Machine Learning & Model Explainability
 scikit-learn==1.9.1
 joblib==1.6.0
 lime==0.2.0.1
 
+# PDF extraction (KBA survey report, notebook 02)
+pymupdf>=1.24            # imported as fitz
+pdfplumber==0.11.10
+
 # Deployment & Interactive Dashboard
 streamlit==1.67.0
 
-# Development & Notebooks
+# Development, Notebooks & Testing
 ipykernel==6.28.0
 
 wordcloud==1.9.6
+pytest>=8.0
