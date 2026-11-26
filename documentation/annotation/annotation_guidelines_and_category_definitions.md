@@ -1,7 +1,7 @@
-
 # Google Play Store Review Annotation Guidelines and Category Definitions
 
-**Project:** Kenyan Digital Banking Customer Voice Intelligence  
+**Project:** Kenyan Digital Banking Customer Voice Intelligence
+
 **Dataset:** Google Play Store reviews from Equity Mobile, KCB Mobile and MCo-opCash Retail
 
 ---
@@ -10,7 +10,7 @@
 
 This document provides standardised instructions for annotating Google Play Store reviews collected from the selected Kenyan digital banking applications.
 
-The purpose of annotation is to identify the main issue, experience or feedback communicated by each customer. Consistent categorisation will support the development of a supervised machine learning model that can automatically classify customer feedback into actionable categories.
+The purpose of annotation is to identify the main issue, experience or feedback communicated by each customer. Consistent categorisation supports the development of a supervised machine learning model that can automatically classify customer feedback into actionable categories.
 
 All annotators must follow these guidelines to minimise subjective interpretation and improve consistency across the dataset.
 
@@ -31,9 +31,11 @@ If a review communicates only one identifiable issue, leave the secondary catego
 
 **Important:** Every review must have a primary category. A secondary category is optional and should not be forced.
 
+The final annotation framework consists of **seven categories**. The former FEES_CHARGES category has been consolidated into TRANSACTION_ISSUES.
+
 ## 3. Category Definitions
 
-The project uses eight primary categories. The category names must remain consistent across the annotation workbook, dataset and modelling workflow.
+The project uses seven primary categories. Category names must remain consistent across the annotation workbook, dataset and modelling workflow.
 
 ### 3.1 LOGIN_AUTHENTICATION
 
@@ -83,7 +85,9 @@ Use this category when the review primarily concerns the technical functioning, 
 
 ### 3.3 TRANSACTION_ISSUES
 
-Use this category when the review primarily concerns a problem with a financial transaction or payment.
+Use this category when the review primarily concerns a financial transaction, payment, transfer or the charges associated with using transaction services.
+
+This category also includes fee-related complaints that were previously classified under the standalone FEES_CHARGES category.
 
 **Includes:**
 
@@ -93,37 +97,34 @@ Use this category when the review primarily concerns a problem with a financial 
 - Reversed or incorrect transactions.
 - Missing funds after a transaction.
 - Incorrect transaction amounts or transaction processing errors.
+- Complaints about transaction fees and charges.
+- Unexpected transaction charges.
+- Complaints about expensive money transfers or payment services.
+- Other fee-related concerns associated with banking transactions.
 
-**Example:**
+**Examples:**
 
 > "Money was deducted from my account but the recipient has not received it."
 
-**Do not use when:**
-
-- The complaint is specifically about the amount charged as a transaction fee. Consider FEES_CHARGES.
-- The transaction is successful but the application is generally slow or unresponsive. Consider APP_PERFORMANCE.
-
-### 3.4 FEES_CHARGES
-
-Use this category when the review primarily concerns the cost of using banking services.
-
-**Includes:**
-
-- Transaction fees.
-- Unexpected deductions identified as charges.
-- Service charges and account maintenance fees.
-- Complaints about expensive banking services.
-- Questions or complaints about the cost of transactions.
-
-**Example:**
-
 > "Why am I being charged so much for sending money?"
 
+> "The transaction charges are too high."
+
+**Important decision rule:**
+
+Fee-related complaints are classified under TRANSACTION_ISSUES because the standalone FEES_CHARGES category was consolidated into this category.
+
+Distinguish between a fee and an unsuccessful transaction:
+
+- A complaint about the cost of a transaction or an explicitly identified service fee belongs to TRANSACTION_ISSUES.
+- Money deducted during an unsuccessful transaction, without the customer identifying it as a fee, also belongs to TRANSACTION_ISSUES.
+
 **Do not use when:**
 
-- Money is missing or has been deducted without the transaction being completed. Consider TRANSACTION_ISSUES unless the customer specifically identifies the deduction as a fee or charge.
+- The transaction is successful but the application is generally slow or unresponsive. Consider APP_PERFORMANCE.
+- The review concerns a banking feature or service that is unavailable or unsupported. Consider SERVICE_LIMITATIONS.
 
-### 3.5 CUSTOMER_SUPPORT
+### 3.4 CUSTOMER_SUPPORT
 
 Use this category when the review primarily concerns assistance, guidance, communication or support provided by the bank or its customer service channels.
 
@@ -149,7 +150,7 @@ A customer does not need to have contacted customer care for a review to qualify
 
 However, when a review describes an underlying technical, transaction or service problem, classify that problem as the primary category if it is the main focus. CUSTOMER_SUPPORT may be used as a secondary category when the review also clearly describes an issue with assistance.
 
-### 3.6 SERVICE_LIMITATIONS
+### 3.5 SERVICE_LIMITATIONS
 
 Use this category when the review primarily concerns unavailable services, missing banking capabilities, unsupported activities or restrictions imposed by the bank or its service policies.
 
@@ -177,7 +178,7 @@ Distinguish between a service limitation and a technical malfunction.
 - If the feature should work but the application crashes, freezes or produces a technical error, use APP_PERFORMANCE.
 - If a supported transaction fails or remains pending, use TRANSACTION_ISSUES.
 
-### 3.7 POSITIVE_EXPERIENCE
+### 3.6 POSITIVE_EXPERIENCE
 
 Use this category when the review communicates clear satisfaction or positive feedback about the application or banking service without identifying a specific complaint as its main message.
 
@@ -198,7 +199,7 @@ Use this category when the review communicates clear satisfaction or positive fe
 - The review contains polite wording but communicates a complaint.
 - The review praises one aspect but primarily describes a specific problem. Classify the specific problem as the primary category.
 
-### 3.8 OTHER / UNCLEAR
+### 3.7 OTHER / UNCLEAR
 
 Use this category when the review communicates an identifiable banking or application-related issue, experience or opinion that does not fit any of the defined categories, or when the review does not provide enough meaningful information to identify the issue or experience being communicated.
 
@@ -258,10 +259,15 @@ For example, an angry complaint about a failed transfer is TRANSACTION_ISSUES, n
 - An application that crashes, freezes or loads slowly: APP_PERFORMANCE.
 - A payment that fails, remains pending or goes missing: TRANSACTION_ISSUES.
 
-### 5.4 Separate Fees from Missing Money
+### 5.4 Classify Fee-Related Complaints under TRANSACTION_ISSUES
 
-- A complaint about the amount charged for a service: FEES_CHARGES.
-- A complaint about money deducted during an unsuccessful transaction: TRANSACTION_ISSUES, unless the customer explicitly identifies it as a fee.
+The former FEES_CHARGES category has been consolidated into TRANSACTION_ISSUES.
+
+- A complaint about the amount charged for a transaction or banking service: TRANSACTION_ISSUES.
+- An explicitly identified transaction fee or service charge: TRANSACTION_ISSUES.
+- Money deducted during an unsuccessful transaction without evidence that the deduction was a fee: TRANSACTION_ISSUES.
+
+Do not create or assign FEES_CHARGES as a standalone category.
 
 ### 5.5 Separate Service Limitations from Technical Problems
 
@@ -323,8 +329,7 @@ Examples of cases worth documenting:
 |---|---|---|
 | LOGIN_AUTHENTICATION | Accessing or verifying an account | PIN, OTP, password, login |
 | APP_PERFORMANCE | Application functioning and usability | Crash, freeze, slow, navigation |
-| TRANSACTION_ISSUES | Payments and transfers | Failed, pending, missing money |
-| FEES_CHARGES | Cost of banking services | Fee, charge, deduction |
+| TRANSACTION_ISSUES | Payments, transfers and transaction charges | Failed, pending, missing money, fees, charges |
 | CUSTOMER_SUPPORT | Assistance and customer service | No response, guidance, unresolved complaint |
 | SERVICE_LIMITATIONS | Unavailable or restricted services | Missing feature, unsupported service, limit |
 | POSITIVE_EXPERIENCE | General positive feedback | Easy, reliable, satisfied |
@@ -350,6 +355,8 @@ Before submitting an annotated workbook, confirm that:
 - Secondary categories are used only when an additional distinct issue is present.
 - The selected category reflects the main message of the review.
 - OTHER / UNCLEAR has not been used when a defined category clearly applies, or simply because a review contains informal language, Sheng or spelling mistakes.
+- Fee-related complaints are classified under TRANSACTION_ISSUES.
+- FEES_CHARGES is not used as a standalone category.
 - Difficult decisions have a short explanatory note where necessary.
 - The original review text has not been edited or rewritten.
 - All selected categories match the agreed category names and Excel dropdown options.

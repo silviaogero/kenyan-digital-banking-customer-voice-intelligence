@@ -1,4 +1,4 @@
-﻿"""Batch 2: a targeted, mostly negative annotation batch for the weak categories.
+"""Batch 2: a targeted, mostly negative annotation batch for the weak categories.
 
 Why a second batch
 ------------------
@@ -169,7 +169,7 @@ def suggest_targeted_batch(model, pool: pd.DataFrame, size: int = 200, quotas: d
             chosen[i] = (cls, f"targeted: {cls} (app balance)")
             remaining[cls] -= 1
             taken += 1
-
+            
     # 2. Fill each category quota, scarcest category first.
     for cls in sorted(quotas, key=lambda c: quotas[c]):
         for i in adjusted[cls].sort_values(ascending=False).index:
