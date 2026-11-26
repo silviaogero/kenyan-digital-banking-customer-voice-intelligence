@@ -80,3 +80,35 @@ RARE_CLASS_THRESHOLD = 10
 
 SHORT_REVIEW_WORDS = 5  # reviews below this are "short" in the proposal's descriptive profile
 RANDOM_STATE = 42
+
+# --------------------------------------------------------------------------- #
+# Text & EDA Stopwords (English + Swahili/Sheng + generic banking/praise)
+# --------------------------------------------------------------------------- #
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
+
+SWAHILI_SHENG_STOPWORDS = {
+    "ni", "na", "kwa", "ya", "wa", "za", "la", "cha", "vya", "pa", "ku",
+    "sana", "tu", "pia", "kama", "lakini", "au", "hii", "hizi", "hiyo",
+    "hilo", "ile", "wale", "yake", "yangu", "wangu", "zangu", "wetu",
+    "kwenye", "katika", "kutoka", "hadi", "mpaka", "tena", "sasa", "bado",
+    "ndio", "hapana", "mimi", "wewe", "yeye", "sisi", "nyinyi", "wao",
+    "nina", "una", "ana", "tuna", "wana", "niko", "uko", "ako", "tuko",
+    "wako", "kuna", "hakuna", "iko", "haiko", "hata", "kabisa", "mno",
+    "basi", "je", "ebu", "hebu", "ati", "kwani", "mbona", "ndo", "ndiyo",
+    "si", "sio", "siyo", "hapa", "pale", "kule", "vile", "hivyo", "hivi",
+    "manze", "maze", "buda", "msee", "bana", "aki", "wallahi", "sawa",
+}
+
+GENERIC_BANKING_STOPWORDS = {
+    "app", "apps", "application", "bank", "banking", "mobile", "equity",
+    "kcb", "coop", "co", "op", "mcoopcash", "mco", "opcash", "cash",
+    "good", "nice", "great", "best", "love", "awesome", "excellent",
+    "perfect", "amazing", "cool", "super", "fine", "ok", "okay", "wow",
+    "thanks", "thank", "please", "pls", "plz", "kindly", "hello", "hi",
+    "very", "really", "just", "use", "using", "used", "make", "get",
+    "got", "like", "one", "even", "much", "well", "better", "still",
+    "im", "ive", "dont", "cant", "wont", "doesnt", "didnt", "isnt",
+    "am", "ur", "u", "r", "n",
+}
+
+STOPWORDS = set(ENGLISH_STOP_WORDS) | SWAHILI_SHENG_STOPWORDS | GENERIC_BANKING_STOPWORDS
