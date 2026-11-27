@@ -1,0 +1,28 @@
+{
+  "primary": {
+    "reviews": 120,
+    "agreements": 106,
+    "disagreements": 14,
+    "percent_agreement": 88.33,
+    "chance_agreement_percent": 40.33,
+    "kappa": 0.804,
+    "kappa_ci_95": [
+      0.711,
+      0.89
+    ],
+    "kappa_interpretation": "substantial"
+  },
+  "secondary": {
+    "reviews": 120,
+    "agreements": 110,
+    "disagreements": 10,
+    "percent_agreement": 91.67,
+    "chance_agreement_percent": 82.06,
+    "kappa": 0.536,
+    "both_left_blank": 104,
+    "reviews_with_any_secondary": 16,
+    "agree_among_those": 6,
+    "percent_agreement_among_those": 37.5,
+    "kappa_interpretation": "moderate"
+  }
+}
