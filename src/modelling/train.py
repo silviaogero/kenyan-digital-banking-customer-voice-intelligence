@@ -1,60 +1,92 @@
-"""Run baseline classification experiments."""
+"""Run shared cross-validation experiments for banking review classification."""
+
+import pandas as pd
+from sklearn.base import clone
+from sklearn.metrics import f1_score
 
 from src.modelling.baseline import build_majority_baseline
 from src.modelling.model_pipeline import build_models
-from src.modelling.splits import split_dataset
-from src.evaluation.metrics import evaluate_model
+from src.modelling.splits import make_cv_splits
 
 
-def run_experiment(data, experiment_name):
-    """Train and evaluate all baseline models on one dataset."""
-
-    print(f"\n{'=' * 60}")
-    print(f"EXPERIMENT: {experiment_name}")
-    print(f"{'=' * 60}")
-
-    train_data, test_data = split_dataset(data)
-
-    X_train = train_data["content"]
-    y_train = train_data["primary_category"]
-
-    X_test = test_data["content"]
-    y_test = test_data["primary_category"]
+def run_cross_validation(data, n_splits=5):
+    """Evaluate all core models using identical group-aware CV folds."""
 
     labels = sorted(data["primary_category"].unique())
-
-    print(f"Training reviews: {len(train_data)}")
-    print(f"Testing reviews: {len(test_data)}")
-    print(f"Categories: {len(labels)}")
+    folds = make_cv_splits(data, n_splits=n_splits)
 
     models = {
-        "Majority-class baseline": build_majority_baseline(),
+        "B0 Majority-class baseline": build_majority_baseline(),
         **build_models(),
     }
 
-    results = {}
+    fold_results = []
+    prediction_results = []
+
+    print(f"Reviews: {len(data)}")
+    print(f"Categories: {len(labels)}")
+    print(f"Models: {len(models)}")
+    print(f"Cross-validation folds: {len(folds)}")
 
     for model_name, model in models.items():
-        print(f"\nTraining: {model_name}")
+        print(f"\nEvaluating: {model_name}")
 
-        model.fit(X_train, y_train)
+        for fold_number, (train_indices, validation_indices) in enumerate(
+            folds, start=1
+        ):
+            X_train = data.iloc[train_indices]["content"]
+            y_train = data.iloc[train_indices]["primary_category"]
 
-        summary, per_class, confusion = evaluate_model(
-            model,
-            X_test,
-            y_test,
-            labels,
-        )
+            X_validation = data.iloc[validation_indices]["content"]
+            y_validation = data.iloc[validation_indices]["primary_category"]
 
-        results[model_name] = {
-            "model": model,
-            "summary": summary,
-            "per_class": per_class,
-            "confusion_matrix": confusion,
-        }
+            fitted_model = clone(model)
+            fitted_model.fit(X_train, y_train)
 
-        print("\nPerformance:")
-        for metric, value in summary.items():
-            print(f"{metric}: {value:.4f}")
+            predictions = fitted_model.predict(X_validation)
 
-    return results
+            macro_f1 = f1_score(
+                y_validation,
+                predictions,
+                labels=labels,
+                average="macro",
+                zero_division=0,
+            )
+
+            fold_results.append({
+                "model": model_name,
+                "fold": fold_number,
+                "training_size": len(train_indices),
+                "validation_size": len(validation_indices),
+                "macro_f1": macro_f1,
+            })
+
+            prediction_results.extend(
+                {
+                    "model": model_name,
+                    "fold": fold_number,
+                    "actual": actual,
+                    "predicted": predicted,
+                }
+                for actual, predicted in zip(y_validation, predictions)
+            )
+
+            print(f"  Fold {fold_number}: Macro-F1 = {macro_f1:.4f}")
+
+    fold_results = pd.DataFrame(fold_results)
+    prediction_results = pd.DataFrame(prediction_results)
+
+    summary = (
+        fold_results.groupby("model")["macro_f1"]
+        .agg(["mean", "std", "min", "max"])
+        .sort_values("mean", ascending=False)
+    )
+
+    summary.columns = [
+        "mean_macro_f1",
+        "std_macro_f1",
+        "min_macro_f1",
+        "max_macro_f1",
+    ]
+
+    return fold_results, prediction_results, summary

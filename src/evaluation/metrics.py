@@ -6,6 +6,8 @@ from sklearn.metrics import (
     classification_report,
     confusion_matrix,
     f1_score,
+    precision_score,
+    recall_score,
 )
 
 
@@ -17,10 +19,32 @@ def evaluate_model(model, X_test, y_test, labels):
     summary = {
         "accuracy": accuracy_score(y_test, predictions),
         "macro_f1": f1_score(
-            y_test, predictions, average="macro", zero_division=0
+            y_test,
+            predictions,
+            labels=labels,
+            average="macro",
+            zero_division=0,
         ),
         "weighted_f1": f1_score(
-            y_test, predictions, average="weighted", zero_division=0
+            y_test,
+            predictions,
+            labels=labels,
+            average="weighted",
+            zero_division=0,
+        ),
+        "macro_precision": precision_score(
+            y_test,
+            predictions,
+            labels=labels,
+            average="macro",
+            zero_division=0,
+        ),
+        "macro_recall": recall_score(
+            y_test,
+            predictions,
+            labels=labels,
+            average="macro",
+            zero_division=0,
         ),
     }
 
@@ -33,9 +57,7 @@ def evaluate_model(model, X_test, y_test, labels):
     )
 
     per_class = pd.DataFrame(report).T
-    per_class = per_class.loc[
-        [label for label in labels if label in per_class.index]
-    ]
+    per_class = per_class.loc[labels]
 
     matrix = confusion_matrix(
         y_test,

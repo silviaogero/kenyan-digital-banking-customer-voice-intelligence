@@ -18,6 +18,10 @@ vaderSentiment==3.3.2
 
 # Statistics
 scipy>=1.13              # statistical tests in the EDA notebook
+# Multilingual Sentence Embeddings (Stretch Experiment)
+sentence-transformers==6.3.0
+transformers==5.24.1
+torch==2.15.0
 
 # Supervised Machine Learning & Model Explainability
 scikit-learn==1.9.1
