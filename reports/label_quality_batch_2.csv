@@ -1,0 +1,4 @@
+﻿reviewId,app_name,at,score,content,primary_category,model_label,model_prob,prob_of_label,confident_disagreement,flag_positive_low_star,flag_problem_5_star,flag_conflicting_duplicate
+1ce7cd9c-80e9-4691-858c-536a73e20508,KCB Mobile,2026-09-18 11:29:35,1,There customer service is top notch they did so well,POSITIVE_EXPERIENCE,CUSTOMER_SUPPORT,0.54,0.15,False,True,False,False
+b1e3890a-3c28-41a9-89b3-18277e666e87,Equity Mobile,2026-10-04 14:53:03,1,worst application poor services,APP_PERFORMANCE,OTHER / UNCLEAR,0.67,0.14,True,False,False,False
+33b5d380-95cd-4779-a5a1-815d69bff105,KCB Mobile,2026-06-05 05:04:45,1,not trasfering funds to mpesa,SERVICE_LIMITATIONS,TRANSACTION_ISSUES,0.63,0.1,True,False,False,False
