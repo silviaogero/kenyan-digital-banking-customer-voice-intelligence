@@ -1,115 +1,121 @@
-
-"""Load and validate labelled datasets for baseline modelling experiments."""
+"""Load and validate the reconciled dataset for baseline modelling."""
 
 import pandas as pd
 
 from src.config import (
-    ANNOTATION_XLSX,
     ANNOTATION_RECONCILED_XLSX,
-    PROCESSED_CSV,
     CATEGORIES,
     RECONCILED_CATEGORIES,
 )
 
 
 def _check_file(path):
-    """Raise an error if a required input file is missing."""
+    """Raise an error if the required input file is missing."""
     if not path.exists():
         raise FileNotFoundError(f"Required data file not found: {path}")
 
 
-def validate_dataset(data, dataset_name, allowed_categories):
-    """Validate data before it enters a modelling experiment."""
+def validate_dataset(data, allowed_categories=RECONCILED_CATEGORIES):
+    """Validate the reconciled dataset before modelling."""
 
-    required = ["reviewId", "content", "primary_category"]
+    required = [
+        "reviewId",
+        "app_name",
+        "content",
+        "primary_category",
+    ]
 
     missing_columns = set(required) - set(data.columns)
     if missing_columns:
         raise ValueError(
-            f"{dataset_name} is missing columns: {sorted(missing_columns)}"
+            f"Reconciled dataset is missing columns: {sorted(missing_columns)}"
         )
 
     if data["reviewId"].isna().any():
-        raise ValueError(f"{dataset_name} contains missing review IDs.")
+        raise ValueError("Reconciled dataset contains missing review IDs.")
 
     if data["reviewId"].duplicated().any():
-        raise ValueError(f"{dataset_name} contains duplicate review IDs.")
+        raise ValueError("Reconciled dataset contains duplicate review IDs.")
+
+    if data["app_name"].isna().any():
+        raise ValueError("Reconciled dataset contains missing application names.")
 
     if data["content"].isna().any():
-        raise ValueError(f"{dataset_name} contains missing review text.")
+        raise ValueError("Reconciled dataset contains missing review text.")
 
     if data["content"].astype(str).str.strip().eq("").any():
-        raise ValueError(f"{dataset_name} contains empty review text.")
+        raise ValueError("Reconciled dataset contains empty review text.")
 
     if data["primary_category"].isna().any():
-        raise ValueError(f"{dataset_name} contains missing labels.")
+        raise ValueError("Reconciled dataset contains missing labels.")
 
     unexpected = (
         set(data["primary_category"].unique()) - set(allowed_categories)
     )
     if unexpected:
         raise ValueError(
-            f"{dataset_name} contains unapproved categories: {unexpected}"
+            f"Reconciled dataset contains unapproved categories: {unexpected}"
         )
 
-    print(f"\n{dataset_name} validated successfully.")
+    print("\nReconciled dataset validated successfully.")
     print(f"Reviews: {len(data)}")
+    print(f"Applications: {data['app_name'].nunique()}")
     print(f"Categories: {data['primary_category'].nunique()}")
 
     return data.reset_index(drop=True)
 
 
-def load_initial_dataset():
-    """Load original annotations for the initial experiment."""
-
-    _check_file(ANNOTATION_XLSX)
-
-    data = pd.read_excel(ANNOTATION_XLSX)
-    data = data[["reviewId", "content", "primary_category"]].copy()
-
-    return validate_dataset(data, "Initial dataset", CATEGORIES)
-
-
-def load_updated_dataset():
-    """Join reconciled labels to processed emoji-preserving review text."""
+def load_reconciled_dataset():
+    """Load the reconciled annotations as the single modelling dataset."""
 
     _check_file(ANNOTATION_RECONCILED_XLSX)
-    _check_file(PROCESSED_CSV)
 
-    annotations = pd.read_excel(ANNOTATION_RECONCILED_XLSX)
-    processed = pd.read_csv(PROCESSED_CSV)
+    data = pd.read_excel(ANNOTATION_RECONCILED_XLSX)
 
-    annotations = annotations[["reviewId", "primary_category"]].copy()
-    processed = processed[["reviewId", "content_emoji_text"]].copy()
+    data = data[
+        ["reviewId", "app_name", "content", "primary_category"]
+    ].copy()
 
-    data = annotations.merge(
-        processed,
-        on="reviewId",
-        how="left",
-        validate="one_to_one",
-        indicator=True,
-    )
+    return validate_dataset(data)
 
-    unmatched = data[data["_merge"] == "left_only"]
-    expected_missing_id = "e9e386f8-81c0-45d7-889b-5f67f9897768"
 
-    if set(unmatched["reviewId"]) != {expected_missing_id}:
-        raise ValueError(
-            "Unexpected unmatched reviews found. Investigate before modelling:\n"
-            f"{unmatched[['reviewId', 'primary_category']]}"
+def load_modelling_dataset():
+    """Return (development, test) for modelling, with expansion labels added.
+
+    - The reconciled 1,200 workbook is read but never modified (EDA source).
+    - The test set is exactly the reconciled test split from ``split_dataset``,
+      so it stays a random sample and remains comparable with earlier baselines.
+    - Expansion labels (targeted annotation rounds) are added to development
+      only. Any expansion review whose text matches a test review is dropped.
+    - A ``label_source`` column records where each row came from.
+    """
+    from src.modelling.expansion import load_expansion_labels
+    from src.modelling.splits import normalise_review_text, split_dataset
+
+    reconciled = load_reconciled_dataset()
+    reconciled["label_source"] = "reconciled_1200"
+    development, test = split_dataset(reconciled)
+
+    columns = ["reviewId", "app_name", "content", "primary_category"]
+    expansion = load_expansion_labels()
+    if not expansion.empty:
+        expansion = expansion[columns + ["annotation_round"]].copy()
+        expansion["label_source"] = (
+            "expansion_round_" + expansion["annotation_round"].astype(int).astype(str)
         )
+        expansion = expansion.drop(columns="annotation_round")
 
-    print("\nDocumented data exclusion:")
-    print(f"Review ID: {expected_missing_id}")
-    print("Reason: Absent from both raw and processed datasets.")
-    print("Excluded from the updated experiment.")
+        test_text = set(normalise_review_text(test))
+        expansion = expansion[~normalise_review_text(expansion).isin(test_text)]
+        expansion = validate_dataset(expansion, allowed_categories=CATEGORIES)
 
-    data = data[data["_merge"] == "both"].copy()
-    data = data.drop(columns="_merge")
-    data = data.rename(columns={"content_emoji_text": "content"})
+        development = pd.concat([development, expansion], ignore_index=True)
 
-    return validate_dataset(
-        data,
-        "Updated dataset",
-        RECONCILED_CATEGORIES,
-    )
+    if development["reviewId"].duplicated().any():
+        raise ValueError("Duplicate review IDs across reconciled and expansion data.")
+
+    print("\nModelling dataset:")
+    print(development["label_source"].value_counts().to_string())
+    print(f"Test (reconciled only, untouched): {len(test)}")
+
+    return development.reset_index(drop=True), test.reset_index(drop=True)
