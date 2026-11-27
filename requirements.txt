@@ -40,5 +40,3 @@ ipykernel==6.28.0
 
 wordcloud==1.9.6
 pytest>=8.0
-
-lime==0.2.0.1
