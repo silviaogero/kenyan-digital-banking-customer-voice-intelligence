@@ -35,6 +35,11 @@ ANNOTATION_REPAIRED_XLSX = LABELLED_DIR / "kenyan_banking_reviews_annotation_rep
 QA_ANNOTATOR_A_XLSX = LABELLED_DIR / "quality_assessment_annotater_A.xlsx"
 QA_ANNOTATOR_B_XLSX = LABELLED_DIR / "quality_assessment_annotater_B.xlsx"
 
+# Modelling-only expansion. The reconciled 1,200 above stays frozen for EDA;
+# extra labels collected for modelling live only in these files.
+EXPANSION_DIR = LABELLED_DIR / "modelling_expansion"
+MODELLING_EXPANSION_XLSX = LABELLED_DIR / "kenyan_banking_reviews_modelling_expansion.xlsx"
+
 PRIMARY_DISAGREEMENT_LOG = ANNOTATION_DOCS_DIR / "disagreements_log.xlsx"
 SECONDARY_DISAGREEMENT_LOG = ANNOTATION_DOCS_DIR / "secondary_category_disagreement_log.xlsx"
 
