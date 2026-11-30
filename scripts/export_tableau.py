@@ -496,3 +496,180 @@ def export_eda_q3(df_q2):
         )
 
     return exports
+
+
+# 6. EXPECTED TABLEAU EXPORT SCHEMAS
+
+EXPECTED_SCHEMAS = {
+
+    "eda_q1_cleaned_reviews.csv": [
+        "reviewId", "content", "content_emoji_text",
+        "score", "thumbsUpCount", "at", "replyContent",
+        "repliedAt", "appVersion", "app_name",
+        "review_length", "year", "month",
+        "year_month", "satisfaction"
+    ],
+
+    "eda_q1_monthly_trends.csv": [
+        "year_month", "app_name", "total_reviews",
+        "average_rating", "negative_reviews",
+        "neutral_reviews", "positive_reviews",
+        "negative_percentage", "neutral_percentage",
+        "positive_percentage"
+    ],
+
+    "eda_q2_cleaned_annotations.csv": [
+        "reviewId", "app_name", "score", "content",
+        "primary_category", "secondary_category",
+        "review_length", "at", "appVersion",
+        "thumbsUpCount", "experience_group"
+    ],
+
+    "eda_q2_category_by_app_summary.csv": [
+        "app_name", "primary_category",
+        "experience_group", "review_count",
+        "pct_of_app_reviews"
+    ],
+
+    "eda_q3_cleaned_ratings.csv": [
+        "reviewId", "app_name", "score", "content",
+        "primary_category", "secondary_category",
+        "review_length", "at", "appVersion",
+        "thumbsUpCount", "experience_group",
+        "rating_group", "is_negative"
+    ],
+
+    "eda_q3_category_rating_summary.csv": [
+        "primary_category", "review_count",
+        "average_rating", "median_rating",
+        "negative_reviews", "negative_rating_percentage"
+    ]
+}
+
+
+# 7. VALIDATE GENERATED DATASETS
+
+def validate_exports(exports):
+    """
+    Validate the generated Tableau datasets before export.
+
+    Checks expected filenames, schemas, empty datasets
+    and numerical data types.
+    """
+
+    print("\nValidating Tableau export datasets...")
+
+    # Confirm all six expected datasets are available.
+    if set(exports.keys()) != set(EXPECTED_SCHEMAS.keys()):
+        raise ValueError(
+            "The generated Tableau datasets do not "
+            "match the six expected export files."
+        )
+
+    # Define numerical columns for validation.
+    numeric_columns = {
+        "eda_q1_monthly_trends.csv": [
+            "total_reviews",
+            "average_rating",
+            "negative_reviews",
+            "neutral_reviews",
+            "positive_reviews",
+            "negative_percentage",
+            "neutral_percentage",
+            "positive_percentage"
+        ],
+
+        "eda_q2_category_by_app_summary.csv": [
+            "review_count",
+            "pct_of_app_reviews"
+        ],
+
+        "eda_q3_cleaned_ratings.csv": [
+            "score",
+            "is_negative"
+        ],
+
+        "eda_q3_category_rating_summary.csv": [
+            "review_count",
+            "average_rating",
+            "median_rating",
+            "negative_reviews",
+            "negative_rating_percentage"
+        ]
+    }
+
+    # Validate each dataset.
+    for filename, dataset in exports.items():
+
+        # Check that the dataset contains records.
+        if dataset.empty:
+            raise ValueError(
+                f"Export dataset is empty: {filename}"
+            )
+
+        # Check exact column names and ordering.
+        expected_columns = EXPECTED_SCHEMAS[filename]
+
+        if dataset.columns.tolist() != expected_columns:
+            raise ValueError(
+                f"Schema mismatch in {filename}.\n"
+                f"Expected: {expected_columns}\n"
+                f"Received: {dataset.columns.tolist()}"
+            )
+
+        # Check numerical columns.
+        for column in numeric_columns.get(filename, []):
+
+            if not pd.api.types.is_numeric_dtype(
+                dataset[column]
+            ):
+                raise TypeError(
+                    f"Column '{column}' in {filename} "
+                    "must contain numeric values."
+                )
+
+        print(
+            f"VALIDATED: {filename} "
+            f"({dataset.shape[0]:,} rows, "
+            f"{dataset.shape[1]} columns)"
+        )
+
+    print("All six Tableau datasets passed validation.")
+
+
+# ============================================================
+# 8. EXPORT VALIDATED DATASETS
+# ============================================================
+
+def save_exports(exports):
+    """
+    Save validated Tableau datasets to data/processed/.
+    """
+
+    # Create output directory if it does not exist.
+    PROCESSED_DIR.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    print("\nExporting Tableau CSV files...")
+
+    # Save each dataset without its DataFrame index.
+    for filename, dataset in exports.items():
+
+        output_path = PROCESSED_DIR / filename
+
+        dataset.to_csv(
+            output_path,
+            index=False,
+            encoding="utf-8"
+        )
+
+        print(
+            f"EXPORTED: {filename} "
+            f"({dataset.shape[0]:,} rows)"
+        )
+
+    print(
+        f"\nExport location: {PROCESSED_DIR}"
+    )
