@@ -13,10 +13,7 @@ import sys
 import pandas as pd
 import numpy as np
 
-
-# ============================================================
 # 1. PROJECT PATH CONFIGURATION
-# ============================================================
 
 # Resolve the project root from this script's location.
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -36,9 +33,8 @@ ANNOTATION_XLSX = (
 )
 
 
-# ============================================================
 # 2. INPUT VALIDATION AND LOADING
-# ============================================================
+
 
 def load_input_data():
     """
@@ -117,3 +113,122 @@ def load_input_data():
     print(f"Reconciled annotations loaded: {len(df_annot):,}")
 
     return df, df_annot
+
+
+# 3. EDA QUESTION 1 EXPORTS
+# Customer Complaints and Satisfaction Over Time
+
+
+def export_eda_q1(df):
+    """
+    Prepare and generate the two Tableau datasets for EDA Q1.
+
+    Reuses the existing notebook logic for:
+    - Row-level customer review preparation.
+    - Monthly review and satisfaction aggregation.
+    """
+
+    print("\n[1/3] Preparing EDA Question 1 exports...")
+
+    # Work on a copy to protect the original input DataFrame.
+    df_q1 = df.copy()
+
+    # Convert review dates to datetime.
+    df_q1["at"] = pd.to_datetime(
+        df_q1["at"],
+        errors="coerce"
+    )
+
+    # Extract temporal features.
+    df_q1["year"] = df_q1["at"].dt.year
+    df_q1["month"] = df_q1["at"].dt.month
+
+    df_q1["year_month"] = (
+        df_q1["at"].dt.to_period("M")
+    )
+
+    # Classify customer satisfaction using the existing
+    # rating thresholds from the EDA notebook.
+    df_q1["satisfaction"] = np.select(
+        [
+            df_q1["score"].between(1, 2),
+            df_q1["score"].eq(3),
+            df_q1["score"].between(4, 5)
+        ],
+        [
+            "Negative",
+            "Neutral",
+            "Positive"
+        ],
+        default="Unknown"
+    )
+
+    # Calculate monthly customer review and satisfaction metrics.
+    monthly_trends = (
+        df_q1.groupby(["year_month", "app_name"])
+        .agg(
+            total_reviews=("score", "count"),
+
+            average_rating=("score", "mean"),
+
+            negative_reviews=(
+                "satisfaction",
+                lambda x: (x == "Negative").sum()
+            ),
+
+            neutral_reviews=(
+                "satisfaction",
+                lambda x: (x == "Neutral").sum()
+            ),
+
+            positive_reviews=(
+                "satisfaction",
+                lambda x: (x == "Positive").sum()
+            )
+        )
+        .reset_index()
+    )
+
+    # Convert monthly periods into strings for Tableau.
+    monthly_trends["year_month"] = (
+        monthly_trends["year_month"].astype(str)
+    )
+
+    # Calculate monthly satisfaction percentages.
+    for category in ["negative", "neutral", "positive"]:
+
+        monthly_trends[f"{category}_percentage"] = (
+            monthly_trends[f"{category}_reviews"]
+            / monthly_trends["total_reviews"] * 100
+        )
+
+    # Round numerical measures consistently with the notebook.
+    monthly_trends["average_rating"] = (
+        monthly_trends["average_rating"].round(2)
+    )
+
+    percentage_columns = [
+        "negative_percentage",
+        "neutral_percentage",
+        "positive_percentage"
+    ]
+
+    monthly_trends[percentage_columns] = (
+        monthly_trends[percentage_columns].round(2)
+    )
+
+    # Return both Tableau datasets.
+    exports = {
+        "eda_q1_cleaned_reviews.csv": df_q1,
+        "eda_q1_monthly_trends.csv": monthly_trends
+    }
+
+    for filename, dataset in exports.items():
+
+        print(
+            f"Prepared {filename}: "
+            f"{dataset.shape[0]:,} rows, "
+            f"{dataset.shape[1]} columns"
+        )
+
+    return exports
