@@ -1,0 +1,10 @@
+check,passed,detail
+all three apps are present,True,"Equity Mobile: 10600, KCB Mobile: 5493, MCo-opCash Retail: 600"
+app_name values are standardised,True,0 unknown
+review_id is present and unique,True,0 duplicated
+no blank review_text,True,0 blank
+ratings are whole numbers from 1 to 5,True,0 invalid
+review_date is valid and not in the future,True,"0 unreadable, range 2024-11-01 to 2026-11-12"
+human labels have a unique review_id,True,0 duplicated
+every human label belongs to a review in the dataset,True,0 labelled reviews not found
+human label categories are the known categories,True,7 categories
