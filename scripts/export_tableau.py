@@ -497,7 +497,6 @@ def export_eda_q3(df_q2):
 
     return exports
 
-
 # 6. EXPECTED TABLEAU EXPORT SCHEMAS
 
 EXPECTED_SCHEMAS = {
@@ -519,9 +518,9 @@ EXPECTED_SCHEMAS = {
     ],
 
     "eda_q2_cleaned_annotations.csv": [
-        "reviewId", "app_name", "score", "content",
+        "reviewId", "app_name", "at", "score", "content",
         "primary_category", "secondary_category",
-        "review_length", "at", "appVersion",
+        "review_length", "appVersion",
         "thumbsUpCount", "experience_group"
     ],
 
@@ -532,9 +531,9 @@ EXPECTED_SCHEMAS = {
     ],
 
     "eda_q3_cleaned_ratings.csv": [
-        "reviewId", "app_name", "score", "content",
+        "reviewId", "app_name", "at", "score", "content",
         "primary_category", "secondary_category",
-        "review_length", "at", "appVersion",
+        "review_length", "appVersion",
         "thumbsUpCount", "experience_group",
         "rating_group", "is_negative"
     ],
@@ -673,3 +672,84 @@ def save_exports(exports):
     print(
         f"\nExport location: {PROCESSED_DIR}"
     )
+
+
+# 9. MAIN COMMAND-LINE EXECUTION
+
+def main():
+    """
+    Execute all Tableau exports for EDA Questions 1, 2 and 3.
+    """
+
+    print("\n" + "=" * 65)
+    print("KENYAN DIGITAL BANKING CUSTOMER VOICE INTELLIGENCE")
+    print("TABLEAU DATA EXPORT")
+    print("=" * 65)
+
+    try:
+
+        # Step 1: Load the required processed datasets.
+        df, df_annot = load_input_data()
+
+        # Step 2: Generate EDA Question 1 exports.
+        q1_exports = export_eda_q1(df)
+
+        # Step 3: Generate EDA Question 2 exports.
+        q2_exports = export_eda_q2(df, df_annot)
+
+        # Step 4: Retrieve the prepared Q2 annotation dataset.
+        # Q3 uses this dataset as its input.
+        df_q2 = q2_exports[
+            "eda_q2_cleaned_annotations.csv"
+        ]
+
+        # Step 5: Generate EDA Question 3 exports.
+        q3_exports = export_eda_q3(df_q2)
+
+        # Step 6: Combine all six Tableau datasets.
+        all_exports = {
+            **q1_exports,
+            **q2_exports,
+            **q3_exports
+        }
+
+        # Step 7: Validate all datasets before saving.
+        validate_exports(all_exports)
+
+        # Step 8: Save all validated CSV files.
+        save_exports(all_exports)
+
+        # Display successful completion.
+        print("\n" + "=" * 65)
+        print("TABLEAU EXPORT COMPLETED SUCCESSFULLY")
+        print("=" * 65)
+
+        print(f"Total datasets exported: {len(all_exports)}")
+
+        for filename in all_exports:
+            print(f"  - {filename}")
+
+        print(f"\nOutput directory: {PROCESSED_DIR}")
+
+        print("=" * 65)
+
+    except (FileNotFoundError, ValueError, TypeError, KeyError) as error:
+
+        print("\n" + "=" * 65)
+        print("TABLEAU EXPORT FAILED")
+        print("=" * 65)
+
+        print(f"Reason: {error}")
+
+        sys.exit(1)
+
+    except Exception as error:
+
+        print("\nUNEXPECTED EXPORT ERROR")
+        print(f"Reason: {error}")
+
+        raise
+
+
+if __name__ == "__main__":
+    main()
