@@ -66,8 +66,7 @@ def clean_reviews(canonical: pd.DataFrame):
     }
     invalid = pd.concat(problems.values(), axis=1).any(axis=1)
 
-    repeated = pd.Series(False, index=frame.index)
-    repeated[~invalid] = frame.loc[~invalid, "review_id"].duplicated(keep="first")
+    repeated = frame["review_id"].where(~invalid).duplicated(keep="first") & ~invalid
     problems["duplicate review_id"] = repeated
     reject_mask = invalid | repeated
 
