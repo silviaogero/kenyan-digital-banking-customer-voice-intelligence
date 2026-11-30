@@ -232,3 +232,127 @@ def export_eda_q1(df):
         )
 
     return exports
+
+
+# 4. EDA QUESTION 2 EXPORTS
+# Customer Complaints by Category and Application
+
+def export_eda_q2(df, df_annot):
+    """
+    Prepare and export Tableau datasets for EDA Question 2.
+
+    Reuses the annotation enrichment, category standardization
+    and experience grouping logic from the EDA notebook.
+    """
+
+    print("\n[2/3] Preparing EDA Question 2 exports...")
+
+    # Identify additional metadata columns from processed data.
+    cols_to_add = [
+        c for c in [
+            "review_length",
+            "at",
+            "appVersion",
+            "thumbsUpCount"
+        ]
+        if c in df.columns and c not in df_annot.columns
+    ]
+
+    # Merge annotations with processed review metadata.
+    df_q2 = df_annot.merge(
+        df[["reviewId"] + cols_to_add],
+        on="reviewId",
+        how="left",
+        validate="one_to_one"
+    )
+
+    # Standardize application names.
+    df_q2["app_name"] = (
+        df_q2["app_name"]
+        .astype(str)
+        .str.strip()
+        .replace({
+            "MCo-opCash Retail": "MCo-opCash"
+        })
+    )
+
+    # Standardize primary issue categories.
+    df_q2["primary_category"] = (
+        df_q2["primary_category"]
+        .astype(str)
+        .str.strip()
+        .str.upper()
+    )
+
+    # Standardize secondary categories when available.
+    if "secondary_category" in df_q2.columns:
+
+        df_q2["secondary_category"] = (
+            df_q2["secondary_category"]
+            .fillna("NONE")
+            .astype(str)
+            .str.strip()
+            .str.upper()
+        )
+
+    # Classify customer experiences into broader groups.
+    def classify_experience(category):
+
+        if "POSITIVE" in category:
+            return "Positive Experience"
+
+        elif (
+            "OTHER" in category
+            or "UNCLEAR" in category
+            or category in ("NAN", "NONE", "")
+        ):
+            return "Other / Unclear"
+
+        else:
+            return "Reported Problem"
+
+    df_q2["experience_group"] = (
+        df_q2["primary_category"].apply(
+            classify_experience
+        )
+    )
+
+    # Generate the application and category summary.
+    summary_tbl = (
+        df_q2.groupby(
+            [
+                "app_name",
+                "primary_category",
+                "experience_group"
+            ]
+        )
+        .size()
+        .reset_index(name="review_count")
+    )
+
+    # Calculate category percentages within each application.
+    app_totals = (
+        summary_tbl.groupby("app_name")["review_count"]
+        .transform("sum")
+    )
+
+    summary_tbl["pct_of_app_reviews"] = (
+        summary_tbl["review_count"]
+        / app_totals * 100
+    ).round(2)
+
+    # Return the two Q2 Tableau datasets.
+    exports = {
+        "eda_q2_cleaned_annotations.csv": df_q2,
+        "eda_q2_category_by_app_summary.csv": summary_tbl
+    }
+
+    for filename, dataset in exports.items():
+
+        print(
+            f"Prepared {filename}: "
+            f"{dataset.shape[0]:,} rows, "
+            f"{dataset.shape[1]} columns"
+        )
+
+    return exports
