@@ -66,7 +66,7 @@ The labels come from the modelling data loader (`load_modelling_dataset`), which
 | `model_name` | The model that made the prediction. |
 | `predicted_at` | When the prediction was made. |
 
-The model predicts 7 categories. FEES_CHARGES from the proposal is not one of them, because no fee reviews reached the labelled data.
+The model predicts 7 categories. FEES_CHARGES from the proposal was dropped because it had too few labelled reviews.
 
 ## Combined view for the app
 
