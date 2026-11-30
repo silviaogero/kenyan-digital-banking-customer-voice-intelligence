@@ -356,3 +356,143 @@ def export_eda_q2(df, df_annot):
         )
 
     return exports
+
+
+# 5. EDA QUESTION 3 EXPORTS
+# Customer Ratings and Review Relationships
+
+def export_eda_q3(df_q2):
+    """
+    Prepare and export Tableau datasets for EDA Question 3.
+
+    Reuses the rating preparation, category aggregation
+    and negative rating calculations from the EDA notebook.
+    """
+
+    print("\n[3/3] Preparing EDA Question 3 exports...")
+
+    # Create a separate copy of the Q2 annotated dataset.
+    df_q3 = df_q2.copy()
+
+    # Convert customer ratings to numeric values.
+    df_q3["score"] = pd.to_numeric(
+        df_q3["score"],
+        errors="coerce"
+    )
+
+    # Remove missing ratings and primary categories.
+    df_q3 = df_q3.dropna(
+        subset=["score", "primary_category"]
+    ).copy()
+
+    # Retain valid ratings between 1 and 5.
+    df_q3 = df_q3[
+        df_q3["score"].between(1, 5)
+    ].copy()
+
+    if df_q3.empty:
+        raise ValueError(
+            "No valid customer ratings available for EDA Q3."
+        )
+
+    # Classify ratings into satisfaction groups.
+    def categorize_rating(score):
+
+        if score <= 2:
+            return "Negative"
+
+        elif score == 3:
+            return "Neutral"
+
+        else:
+            return "Positive"
+
+    df_q3["rating_group"] = (
+        df_q3["score"].apply(categorize_rating)
+    )
+
+    # Calculate average and median ratings per category.
+    category_ratings = (
+        df_q3.groupby("primary_category")
+        .agg(
+            review_count=("score", "count"),
+            average_rating=("score", "mean"),
+            median_rating=("score", "median")
+        )
+        .reset_index()
+        .sort_values("average_rating")
+    )
+
+    # Identify negative customer ratings (1–2 stars).
+    df_q3["is_negative"] = (
+        df_q3["score"].le(2).astype(int)
+    )
+
+    # Calculate negative rating statistics per category.
+    negative_rating_summary = (
+        df_q3.groupby("primary_category")
+        .agg(
+            review_count=("score", "count"),
+            negative_reviews=("is_negative", "sum"),
+            negative_rating_percentage=(
+                "is_negative", "mean"
+            )
+        )
+        .reset_index()
+        .sort_values(
+            "negative_rating_percentage",
+            ascending=False
+        )
+    )
+
+    # Convert negative rating proportions to percentages.
+    negative_rating_summary[
+        "negative_rating_percentage"
+    ] *= 100
+
+    # Combine average ratings and negative rating summaries.
+    category_rating_export = category_ratings.merge(
+        negative_rating_summary[
+            [
+                "primary_category",
+                "negative_reviews",
+                "negative_rating_percentage"
+            ]
+        ],
+        on="primary_category",
+        how="left",
+        validate="one_to_one"
+    )
+
+    # Round summary measures for consistency.
+    category_rating_export[
+        [
+            "average_rating",
+            "median_rating",
+            "negative_rating_percentage"
+        ]
+    ] = category_rating_export[
+        [
+            "average_rating",
+            "median_rating",
+            "negative_rating_percentage"
+        ]
+    ].round(2)
+
+    # Return the two Q3 Tableau datasets.
+    exports = {
+        "eda_q3_cleaned_ratings.csv": df_q3,
+        "eda_q3_category_rating_summary.csv": (
+            category_rating_export
+        )
+    }
+
+    for filename, dataset in exports.items():
+
+        print(
+            f"Prepared {filename}: "
+            f"{dataset.shape[0]:,} rows, "
+            f"{dataset.shape[1]} columns"
+        )
+
+    return exports
