@@ -66,7 +66,7 @@ The labels come from the modelling data loader (`load_modelling_dataset`), which
 | `model_name` | The model that made the prediction. |
 | `predicted_at` | When the prediction was made. |
 
-The model predicts 7 categories. FEES_CHARGES from the proposal was dropped because it had too few labelled reviews.
+The model predicts 7 categories. FEES_CHARGES from the proposal is not one of them, because no fee reviews reached the labelled data.
 
 ## Combined view for the app
 
@@ -149,3 +149,40 @@ Run, from the project root (needs `pip install vaderSentiment`; add it to `requi
     python -m scripts.compute_sentiment
 
 Use `--no-text` to write only the rating-based column.
+
+## Predictions
+
+`data/deployment/model_predictions.csv`, joined on `review_id`. One row for every review that has no
+human label (15,193 reviews). Human-labelled reviews are never predicted, so a review is
+either human-annotated or model-predicted, never both.
+
+| Column | Meaning |
+| --- | --- |
+| `review_id` | Matches `historical_reviews.csv` |
+| `predicted_category` | The most likely of the 7 categories |
+| `confidence` | The highest probability, 0 to 1 |
+| `prob_<CATEGORY>` | One probability per category (`prob_OTHER_UNCLEAR` is `OTHER / UNCLEAR`) |
+| `model_name` | Which model made the prediction |
+| `predicted_at` | UTC time of the run |
+
+Run, from the project root (several minutes on a CPU):
+
+    python -m scripts.predict_deployment_data
+
+The file is written only if every check passes: the schema matches, each unlabelled review has exactly one
+prediction, probabilities add up to 1, and every category is one of the 7.
+
+## Model metrics
+
+`data/deployment/model_metrics.json` feeds the Model information page: test macro-F1 with its 95% interval,
+accuracy, macro precision, macro recall, weighted F1, per-category scores and the test confusion matrix.
+
+The scores come from the model trained on the development reviews and scored once on the frozen 308-review
+test set. The saved final model was retrained on all 1,500 labelled reviews, so it has no held-out score of
+its own. Small categories have very few test reviews, so their scores are noisy.
+
+Run, from the project root:
+
+    python -m scripts.build_model_metrics
+
+The script stops without writing if the macro-F1 differs from the 0.587 reported in notebook 10.
