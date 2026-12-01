@@ -9,7 +9,7 @@ matplotlib==3.11.2
 seaborn==0.13.2
 plotly==5.9.0
 wordcloud>=1.9.3         # word clouds in the EDA notebook
-pillow>=10.0             # image handling (notebook 02, word clouds)
+pillow>=10.0.0             # image handling (notebook 02, word clouds)
 
 # NLP, Text Processing, Emojis & Sentiment
 nltk==3.8.1
@@ -17,7 +17,7 @@ emoji==2.16.0
 vaderSentiment==3.3.2
 
 # Statistics
-scipy>=1.13              # statistical tests in the EDA notebook
+scipy>=1.13.0              # statistical tests in the EDA notebook
 # Multilingual Sentence Embeddings (Stretch Experiment)
 sentence-transformers==6.3.0
 transformers==5.24.1
@@ -34,9 +34,3 @@ pdfplumber==0.11.10
 
 # Deployment & Interactive Dashboard
 streamlit==1.67.0
-
-# Development, Notebooks & Testing
-ipykernel==6.28.0
-
-wordcloud==1.9.6
-pytest>=8.0
