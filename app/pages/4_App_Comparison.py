@@ -1,25 +1,3 @@
-"""
-Sauti Insights - App Comparison Dashboard
-
-Purpose
--------
-Compare customer feedback, ratings and experiences across Kenyan
-digital banking applications.
-
-Dashboard sections
-------------------
-1. Application Overview
-2. Customer Rating Comparison
-3. Customer Sentiment Comparison
-4. Customer Issue Comparison
-5. Application Performance Trends
-6. Key Comparison Insights
-"""
-
-# ============================================================
-# 1. IMPORTS AND PROJECT CONFIGURATION
-# ============================================================
-
 from pathlib import Path
 import sys
 
@@ -27,21 +5,26 @@ import pandas as pd
 import streamlit as st
 
 
+# ============================================================
+# 1. PROJECT CONFIGURATION
+# ============================================================
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from app.utils.ui import apply_app_style, render_sidebar
+from app.utils.ui import (
+    apply_app_style,
+    render_sidebar,
+    render_metric_card,
+)
 from src.deployment.data import load_deployment_data
 from src.deployment.schema import CATEGORIES
 
 
-# ============================================================
-# 2. CONSTANTS
-# ============================================================
+PAGE_TITLE = "Sauti Insights | App Comparison"
 
-PAGE_TITLE = "App Comparison | Sauti Insights"
 VALID_SENTIMENTS = ["positive", "neutral", "negative"]
 RATING_COLUMNS = ["1 Star", "2 Stars", "3 Stars", "4 Stars", "5 Stars"]
 RATING_GROUPS = ["Positive", "Neutral", "Negative"]
@@ -60,37 +43,127 @@ OPTIONAL_COLUMNS = [
 
 
 # ============================================================
-# 3. PAGE CONFIGURATION AND SHARED UI
+# 2. PAGE CONFIGURATION AND SHARED UI
 # ============================================================
+
+LOGO_PATH = PROJECT_ROOT / "app" / "assets" / "streamlitlogo.png"
+
 
 st.set_page_config(
     page_title=PAGE_TITLE,
-    page_icon="📊",
+    page_icon=str(LOGO_PATH) if LOGO_PATH.exists() else "📊",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
+
 
 apply_app_style()
 render_sidebar()
 
 
+
 # ============================================================
-# 4. DATA LOADING AND PREPARATION
+# 5. PAGE STYLING
+# ============================================================
+
+st.markdown(
+    """
+    <style>
+    .page-header {
+        background: linear-gradient(
+            115deg,
+            #0B2F59 0%,
+            #104B70 65%,
+            #087F91 100%
+        );
+        padding: 24px 28px;
+        border-radius: 16px;
+        margin-bottom: 22px;
+    }
+    .page-eyebrow {
+        color: #5DE0C0;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.3px;
+        margin-bottom: 8px;
+    }
+    .page-title {
+        color: #FFFFFF;
+        font-size: 28px;
+        font-weight: 750;
+        margin: 0 0 8px 0;
+    }
+    .page-description {
+        color: #DCEAF5;
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0;
+        max-width: 800px;
+    }
+    .section-heading {
+        color: #0B2F59;
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+    .section-description {
+        color: #718096;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 16px;
+    }
+    .insight-card {
+        background: #F3F7FB;
+        border: 1px solid #E5EAF0;
+        border-radius: 12px;
+        padding: 16px;
+        height: 100%;
+    }
+    .insight-title {
+        color: #0B2F59;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+    .insight-description {
+        color: #64748B;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 8px;
+        border-bottom: 1px solid #E5EAF0;
+    }
+    .stTabs [data-baseweb="tab"] {
+        height: 45px;
+        padding: 0 16px;
+        font-weight: 600;
+        color: #64748B;
+    }
+    .stTabs [aria-selected="true"] {
+        color: #087D68 !important;
+    }
+    .stTabs [data-baseweb="tab-highlight"] {
+        background-color: #08B99C;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+# ============================================================
+# 3. DATA LOADING AND PREPARATION
 # ============================================================
 
 @st.cache_data(show_spinner="Loading application data...")
 def get_historical_data():
-    """Load the project's historical deployment dataset."""
+    """Load the historical deployment dataset."""
     return load_deployment_data()
 
 
 def get_active_dataset():
-    """
-    Return the active dataset.
-
-    Historical deployment data is used by default. The session-state
-    key is retained as the integration point for the future shared
-    dataset manager and user-uploaded datasets.
-    """
+    """Use an uploaded dataset when available, otherwise historical data."""
     active_data = st.session_state.get("active_dataset")
 
     if isinstance(active_data, pd.DataFrame):
@@ -100,14 +173,8 @@ def get_active_dataset():
 
 
 def prepare_comparison_data(data):
-    """
-    Validate and standardize the columns used by this dashboard.
+    """Validate and standardize the fields used by this dashboard."""
 
-    Only app_name is essential for application-level comparison.
-    Other analytical fields are optional so datasets that do not yet
-    contain sentiment or category outputs can still use the sections
-    supported by their available fields.
-    """
     if not isinstance(data, pd.DataFrame):
         raise TypeError("The active dataset must be a pandas DataFrame.")
 
@@ -131,11 +198,16 @@ def prepare_comparison_data(data):
         .fillna("Unknown")
     )
 
-    data["rating"] = pd.to_numeric(data["rating"], errors="coerce")
+    data["rating"] = pd.to_numeric(
+        data["rating"],
+        errors="coerce",
+    )
+
     data["sentiment_score"] = pd.to_numeric(
         data["sentiment_score"],
         errors="coerce",
     )
+
     data["review_date"] = pd.to_datetime(
         data["review_date"],
         errors="coerce",
@@ -147,7 +219,11 @@ def prepare_comparison_data(data):
         "sentiment_rating",
         "sentiment_text",
     ]:
-        data[column] = data[column].astype("string").str.strip()
+        data[column] = (
+            data[column]
+            .astype("string")
+            .str.strip()
+        )
 
     data["sentiment_text"] = data["sentiment_text"].str.lower()
 
@@ -156,8 +232,10 @@ def prepare_comparison_data(data):
 
 def load_comparison_data():
     """Load and prepare the active dataset with user-friendly errors."""
+
     try:
         return prepare_comparison_data(get_active_dataset())
+
     except Exception as exc:
         st.error("Unable to load application comparison data.")
         st.exception(exc)
@@ -165,44 +243,74 @@ def load_comparison_data():
 
 
 # ============================================================
-# 5. REUSABLE ANALYTICS AND DISPLAY HELPERS
+# 4. REUSABLE ANALYTICS HELPERS
 # ============================================================
 
 def percentage_by_row(counts):
-    """Convert row-wise counts into within-application percentages."""
+    """Calculate percentages within each application."""
+
     denominators = counts.sum(axis=1).replace(0, pd.NA)
-    return counts.div(denominators, axis=0).mul(100).fillna(0)
 
-
-def sentiment_data(data):
-    """Return rows with valid positive, neutral or negative text sentiment."""
-    result = data.dropna(subset=["sentiment_text"]).copy()
-    result["sentiment_text"] = result["sentiment_text"].astype("string").str.strip().str.lower()
-    return result[result["sentiment_text"].isin(VALID_SENTIMENTS)].copy()
+    return (
+        counts.div(denominators, axis=0)
+        .mul(100)
+        .fillna(0)
+    )
 
 
 def valid_rating_data(data):
-    """Return rows with valid star ratings from 1 to 5."""
-    result = data.dropna(subset=["rating"]).copy()
-    return result[result["rating"].between(1, 5)].copy()
+    """Return records with valid ratings from 1 to 5."""
+
+    ratings = data.dropna(subset=["rating"]).copy()
+
+    return ratings[ratings["rating"].between(1, 5)].copy()
+
+
+def sentiment_data(data):
+    """Return records with valid text sentiment labels."""
+
+    sentiments = data.dropna(subset=["sentiment_text"]).copy()
+
+    sentiments["sentiment_text"] = (
+        sentiments["sentiment_text"]
+        .astype("string")
+        .str.strip()
+        .str.lower()
+    )
+
+    return sentiments[
+        sentiments["sentiment_text"].isin(VALID_SENTIMENTS)
+    ].copy()
 
 
 def category_data(data):
-    """Return rows assigned to one of the project's approved categories."""
-    return data[data["category"].isin(CATEGORIES)].copy()
+    """Return records assigned to approved project categories."""
+
+    return data[
+        data["category"].isin(CATEGORIES)
+    ].copy()
 
 
 def format_dataframe(data, formats=None):
-    """Display a consistently formatted, full-width dataframe."""
+    """Display consistently formatted tables."""
+
+    if data is None or data.empty:
+        st.info("No records are available for this comparison.")
+        return
+
     st.dataframe(
-        data.style.format(formats or {}, na_rep="N/A"),
+        data.style.format(
+            formats or {},
+            na_rep="N/A",
+        ),
         use_container_width=True,
         hide_index=True,
     )
 
 
 def add_insight(results, area, finding, observation):
-    """Append a consistently structured comparison insight."""
+    """Append a structured comparison finding."""
+
     results.append(
         {
             "Area": area,
@@ -213,102 +321,171 @@ def add_insight(results, area, finding, observation):
 
 
 # ============================================================
-# 6. PAGE HEADER
+# 6. PAGE HEADER AND FILTER-RESPONSIVE METRICS
 # ============================================================
 
 def render_page_header():
-    st.title("📊 Application Comparison")
-    st.write(
+    """Render the standard Sauti Insights dashboard header."""
+
+    st.html(
         """
-        Compare customer experiences across different banking
-        applications using customer ratings, sentiment and reported
-        issues. The dashboard highlights differences in customer
-        feedback and areas that may require further attention.
+        <div class="page-header">
+            <div class="page-eyebrow">
+                CUSTOMER EXPERIENCE ANALYTICS
+            </div>
+            <h1 class="page-title">
+                Application Comparison
+            </h1>
+            <p class="page-description">
+                Compare customer ratings, text sentiment and reported
+                issues across Kenya's digital banking applications.
+            </p>
+        </div>
         """
     )
-    st.divider()
+
+
+def render_comparison_metrics(data):
+    """Render KPI cards based on the currently filtered dataset."""
+
+    if data.empty:
+        st.warning("The active dataset contains no records.")
+        return
+
+    app_count = data["app_name"].nunique()
+    review_count = len(data)
+    rated_count = len(valid_rating_data(data))
+    classified_count = len(category_data(data))
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    render_metric_card(
+        col1,
+        "Applications Compared",
+        f"{app_count:,}",
+        "Number of banking applications in the current selection.",
+    )
+
+    render_metric_card(
+        col2,
+        "Total Reviews",
+        f"{review_count:,}",
+        "Reviews available after applying the selected filters.",
+    )
+
+    render_metric_card(
+        col3,
+        "Rated Reviews",
+        f"{rated_count:,}",
+        "Records with valid star ratings from 1 to 5.",
+    )
+
+    render_metric_card(
+        col4,
+        "Classified Reviews",
+        f"{classified_count:,}",
+        "Records assigned to approved project categories.",
+    )
 
 
 # ============================================================
-# 7. SHARED COMPARISON FILTERS
+# 7. SHARED FILTERS
 # ============================================================
 
 def apply_comparison_filters(data):
-    """Render shared application/date filters and return filtered data."""
-    st.header("Comparison Filters")
-    st.write(
-        "Select the applications and review period you want to compare. "
-        "All dashboard sections use these filters."
-    )
 
-    filter_col1, filter_col2 = st.columns(2)
-
-    available_apps = sorted(data["app_name"].dropna().unique().tolist())
-
-    with filter_col1:
-        selected_apps = st.multiselect(
-            "Select Banking Applications",
-            options=available_apps,
-            default=available_apps,
+    with st.container(border=True):
+        st.markdown("**Comparison filters**")
+        st.caption(
+            "These filters apply to every dashboard section."
         )
 
-    valid_dates = data["review_date"].dropna()
+        filter_col1, filter_col2 = st.columns([1, 1])
 
-    with filter_col2:
-        if not valid_dates.empty:
-            min_date = valid_dates.min().date()
-            max_date = valid_dates.max().date()
-            selected_dates = st.date_input(
-                "Review Date Range",
-                value=(min_date, max_date),
-                min_value=min_date,
-                max_value=max_date,
+        available_apps = sorted(
+            data["app_name"].dropna().unique().tolist()
+        )
+
+        with filter_col1:
+            selected_apps = st.multiselect(
+                "Banking applications",
+                options=available_apps,
+                default=available_apps,
+                key="comparison_apps",
             )
-        else:
-            selected_dates = None
 
-    filtered = data[data["app_name"].isin(selected_apps)].copy()
+        valid_dates = data["review_date"].dropna()
 
-    if isinstance(selected_dates, (tuple, list)) and len(selected_dates) == 2:
+        with filter_col2:
+            if not valid_dates.empty:
+                min_date = valid_dates.min().date()
+                max_date = valid_dates.max().date()
+
+                selected_dates = st.date_input(
+                    "Review date range",
+                    value=(min_date, max_date),
+                    min_value=min_date,
+                    max_value=max_date,
+                    key="comparison_dates",
+                )
+            else:
+                selected_dates = None
+                st.caption("No valid review dates are available.")
+
+    filtered = data[
+        data["app_name"].isin(selected_apps)
+    ].copy()
+
+    if (
+        isinstance(selected_dates, (tuple, list))
+        and len(selected_dates) == 2
+    ):
         start_date, end_date = selected_dates
-        filtered = filtered[
-            filtered["review_date"].dt.date.between(start_date, end_date)
-        ]
-    elif selected_dates is None:
-        # If no records have dates, retain the selected applications.
-        pass
 
-    st.caption(f"{len(filtered):,} reviews included in the comparison.")
-    st.divider()
+        filtered = filtered[
+            filtered["review_date"].dt.date.between(
+                start_date,
+                end_date,
+            )
+        ]
+
+    st.caption(
+        f"Showing **{len(filtered):,}** reviews "
+        f"across **{filtered['app_name'].nunique():,}** applications."
+    )
+
+    if filtered.empty:
+        st.warning(
+            "No reviews match the selected filters. "
+            "Adjust your application or date selections."
+        )
+        st.stop()
 
     return filtered
 
 
 # ============================================================
-# 8. APPLICATION OVERVIEW
+# 7. APPLICATION OVERVIEW
 # ============================================================
 
 def render_application_overview(data):
-    st.header("1. Application Overview")
-    st.write(
-        """
-        Review the number of records available for each application,
-        average customer ratings and the coverage of category
-        classification.
-        """
+
+    st.subheader("Application overview")
+    st.caption(
+        "Understand how the collected review data is distributed "
+        "across the selected banking applications."
     )
 
-    if data.empty:
-        st.warning("No reviews are available for the selected filters.")
-        return
-
     summary = (
-        data.groupby("app_name", dropna=False)
+        data.groupby("app_name")
         .agg(
             Total_Reviews=("app_name", "size"),
             Average_Rating=("rating", "mean"),
             Rated_Reviews=("rating", "count"),
-            Classified_Reviews=("category", lambda values: values.isin(CATEGORIES).sum()),
+            Classified_Reviews=(
+                "category",
+                lambda values: values.isin(CATEGORIES).sum(),
+            ),
         )
         .reset_index()
         .rename(
@@ -323,30 +500,29 @@ def render_application_overview(data):
     )
 
     total_reviews = len(data)
-    overall_rating = data["rating"].mean()
-    total_classified = data["category"].isin(CATEGORIES).sum()
 
-    metric1, metric2, metric3, metric4 = st.columns(4)
-    metric1.metric("Applications Compared", f"{data['app_name'].nunique():,}")
-    metric2.metric("Total Reviews", f"{total_reviews:,}")
-    metric3.metric(
-        "Overall Average Rating",
-        f"{overall_rating:.2f} / 5" if pd.notna(overall_rating) else "Unavailable",
+    summary["Review Share (%)"] = (
+        summary["Total Reviews"] / total_reviews * 100
     )
-    metric4.metric("Classified Reviews", f"{total_classified:,}")
-
-    summary["Review Share (%)"] = summary["Total Reviews"] / total_reviews * 100
 
     chart_col1, chart_col2 = st.columns(2)
+
     with chart_col1:
-        st.subheader("Review Volume by Application")
-        st.bar_chart(summary.set_index("Application")[["Total Reviews"]])
+        st.markdown("**Review volume by application**")
+
+        st.bar_chart(
+            summary.set_index("Application")[["Total Reviews"]]
+        )
 
     with chart_col2:
-        st.subheader("Share of Total Reviews")
-        st.bar_chart(summary.set_index("Application")[["Review Share (%)"]])
+        st.markdown("**Share of collected reviews**")
 
-    st.subheader("Application Performance Summary")
+        st.bar_chart(
+            summary.set_index("Application")[["Review Share (%)"]]
+        )
+
+    st.markdown("**Application performance summary**")
+
     format_dataframe(
         summary,
         {
@@ -359,27 +535,31 @@ def render_application_overview(data):
     )
 
     st.caption(
-        "Review share represents each application's proportion of this dataset, "
-        "not its market share or total user population."
+        "Review share represents each application's proportion of "
+        "the selected dataset. It does not represent market share "
+        "or total customer population."
     )
 
 
 # ============================================================
-# 9. CUSTOMER RATING COMPARISON
+# 8. CUSTOMER RATING COMPARISON
 # ============================================================
 
 def render_rating_comparison(data):
-    st.divider()
-    st.header("2. Customer Rating Comparison")
-    st.write(
-        "Compare average star ratings, rating distributions and the "
-        "proportions of positive, neutral and negative ratings."
+
+    st.subheader("Customer rating comparison")
+    st.caption(
+        "Compare average star ratings and the distribution "
+        "of customer ratings across applications."
     )
 
     ratings = valid_rating_data(data)
 
     if ratings.empty:
-        st.info("No valid customer ratings are available for the selected filters.")
+        st.info(
+            "No valid customer ratings are available "
+            "for the selected filters."
+        )
         return
 
     average_ratings = (
@@ -388,8 +568,16 @@ def render_rating_comparison(data):
         .sort_values(ascending=False)
     )
 
-    rating_counts = pd.crosstab(ratings["app_name"], ratings["rating"])
-    rating_counts = rating_counts.reindex(columns=[1, 2, 3, 4, 5], fill_value=0)
+    rating_counts = pd.crosstab(
+        ratings["app_name"],
+        ratings["rating"],
+    )
+
+    rating_counts = rating_counts.reindex(
+        columns=[1, 2, 3, 4, 5],
+        fill_value=0,
+    )
+
     rating_counts.columns = RATING_COLUMNS
 
     rating_percentages = percentage_by_row(rating_counts)
@@ -401,30 +589,55 @@ def render_rating_comparison(data):
             return "Neutral"
         return "Negative"
 
-    ratings["Rating Sentiment"] = ratings["rating"].apply(classify_rating)
-    group_counts = pd.crosstab(ratings["app_name"], ratings["Rating Sentiment"])
-    group_counts = group_counts.reindex(columns=RATING_GROUPS, fill_value=0)
+    ratings["Rating Sentiment"] = (
+        ratings["rating"].apply(classify_rating)
+    )
+
+    group_counts = pd.crosstab(
+        ratings["app_name"],
+        ratings["Rating Sentiment"],
+    )
+
+    group_counts = group_counts.reindex(
+        columns=RATING_GROUPS,
+        fill_value=0,
+    )
+
     group_percentages = percentage_by_row(group_counts)
 
     chart_col1, chart_col2 = st.columns(2)
+
     with chart_col1:
-        st.subheader("Average Customer Rating")
-        st.bar_chart(average_ratings.rename("Average Rating"))
+        st.markdown("**Average customer rating**")
+
+        st.bar_chart(
+            average_ratings.rename("Average Rating")
+        )
 
     with chart_col2:
-        st.subheader("Rating Distribution")
+        st.markdown("**Rating distribution**")
+
         st.bar_chart(rating_counts)
 
-    st.subheader("Rating Distribution Within Each Application (%)")
+    st.markdown("**Rating distribution within each application (%)**")
+
     st.bar_chart(rating_percentages)
 
-    st.subheader("Positive, Neutral and Negative Ratings")
-    st.caption("Positive: 4–5 stars | Neutral: 3 stars | Negative: 1–2 stars")
+    st.markdown("**Positive, neutral and negative ratings**")
+
+    st.caption(
+        "Positive: 4–5 stars | Neutral: 3 stars | Negative: 1–2 stars"
+    )
+
     st.bar_chart(group_percentages)
 
     summary = (
         ratings.groupby("app_name")["rating"]
-        .agg(Rated_Reviews="count", Average_Rating="mean", Median_Rating="median")
+        .agg(
+            Rated_Reviews="count",
+            Average_Rating="mean",
+            Median_Rating="median",
+        )
         .join(group_percentages)
         .reset_index()
         .rename(
@@ -433,20 +646,16 @@ def render_rating_comparison(data):
                 "Rated_Reviews": "Rated Reviews",
                 "Average_Rating": "Average Rating",
                 "Median_Rating": "Median Rating",
+                "Positive": "Positive (%)",
+                "Neutral": "Neutral (%)",
+                "Negative": "Negative (%)",
             }
         )
         .sort_values("Average Rating", ascending=False)
     )
 
-    summary = summary.rename(
-        columns={
-            "Positive": "Positive (%)",
-            "Neutral": "Neutral (%)",
-            "Negative": "Negative (%)",
-        }
-    )
+    st.markdown("**Application rating summary**")
 
-    st.subheader("Application Rating Summary")
     format_dataframe(
         summary,
         {
@@ -459,21 +668,23 @@ def render_rating_comparison(data):
         },
     )
 
-    st.subheader("Key Rating Findings")
-    highest = summary.iloc[0]
-    lowest = summary.iloc[-1]
-    finding_col1, finding_col2 = st.columns(2)
+    if not summary.empty:
+        highest = summary.iloc[0]
+        lowest = summary.iloc[-1]
 
-    finding_col1.metric(
-        "Highest Average Rating",
-        highest["Application"],
-        f"{highest['Average Rating']:.2f} / 5",
-    )
-    finding_col2.metric(
-        "Lowest Average Rating",
-        lowest["Application"],
-        f"{lowest['Average Rating']:.2f} / 5",
-    )
+        finding_col1, finding_col2 = st.columns(2)
+
+        finding_col1.metric(
+            "Highest average rating",
+            highest["Application"],
+            f"{highest['Average Rating']:.2f} / 5",
+        )
+
+        finding_col2.metric(
+            "Lowest average rating",
+            lowest["Application"],
+            f"{lowest['Average Rating']:.2f} / 5",
+        )
 
     st.caption(
         "Rating sentiment is derived from star ratings and is separate "
@@ -483,60 +694,90 @@ def render_rating_comparison(data):
 
 
 # ============================================================
-# 10. CUSTOMER SENTIMENT COMPARISON
+# 9. CUSTOMER SENTIMENT COMPARISON
 # ============================================================
 
 def render_sentiment_comparison(data):
-    st.divider()
-    st.header("3. Customer Sentiment Comparison")
-    st.write(
-        "Compare positive, neutral and negative text sentiment across "
-        "applications using the existing sentiment labels and scores."
+
+    st.subheader("Customer sentiment comparison")
+    st.caption(
+        "Compare positive, neutral and negative text sentiment "
+        "across the selected banking applications."
     )
 
     sentiments = sentiment_data(data)
 
     if sentiments.empty:
-        st.info("No valid text-based sentiment results are available for the selected filters.")
+        st.info(
+            "No valid text-based sentiment results are available "
+            "for the selected filters."
+        )
         return
 
-    counts = pd.crosstab(sentiments["app_name"], sentiments["sentiment_text"])
-    counts = counts.reindex(columns=VALID_SENTIMENTS, fill_value=0)
+    counts = pd.crosstab(
+        sentiments["app_name"],
+        sentiments["sentiment_text"],
+    )
+
+    counts = counts.reindex(
+        columns=VALID_SENTIMENTS,
+        fill_value=0,
+    )
+
     counts.columns = ["Positive", "Neutral", "Negative"]
+
     percentages = percentage_by_row(counts)
 
     chart_col1, chart_col2 = st.columns(2)
+
     with chart_col1:
-        st.subheader("Customer Sentiment Distribution")
+        st.markdown("**Customer sentiment distribution**")
         st.bar_chart(counts)
 
     with chart_col2:
-        st.subheader("Sentiment Distribution Within Each Application (%)")
+        st.markdown("**Sentiment distribution within each application (%)**")
         st.bar_chart(percentages)
 
-    score_data = sentiments.dropna(subset=["sentiment_score"])
-    st.subheader("Average Text Sentiment Score")
+    score_data = sentiments.dropna(
+        subset=["sentiment_score"]
+    )
+
+    st.markdown("**Average text sentiment score**")
 
     if score_data.empty:
-        st.info("No valid sentiment scores are available for comparison.")
-        average_scores = pd.Series(dtype="float64", name="Average Sentiment Score")
+        average_scores = pd.Series(
+            dtype="float64",
+            name="Average Sentiment Score",
+        )
+
+        st.info("No valid sentiment scores are available.")
+
     else:
         average_scores = (
             score_data.groupby("app_name")["sentiment_score"]
             .mean()
             .sort_values(ascending=False)
         )
-        st.bar_chart(average_scores.rename("Average Sentiment Score"))
+
+        st.bar_chart(
+            average_scores.rename("Average Sentiment Score")
+        )
 
     summary = counts.copy()
+
     summary["Total Reviews"] = counts.sum(axis=1)
     summary["Positive (%)"] = percentages["Positive"]
     summary["Neutral (%)"] = percentages["Neutral"]
     summary["Negative (%)"] = percentages["Negative"]
     summary["Average Sentiment Score"] = average_scores
-    summary = summary.reset_index().rename(columns={"app_name": "Application"})
 
-    st.subheader("Application Sentiment Summary")
+    summary = (
+        summary.reset_index()
+        .rename(columns={"app_name": "Application"})
+    )
+
+    st.markdown("**Application sentiment summary**")
+
     format_dataframe(
         summary,
         {
@@ -551,100 +792,141 @@ def render_sentiment_comparison(data):
         },
     )
 
-    st.subheader("Key Sentiment Findings")
     finding_col1, finding_col2 = st.columns(2)
+
     finding_col1.metric(
-        "Highest Positive Sentiment",
+        "Highest positive sentiment",
         percentages["Positive"].idxmax(),
         f"{percentages['Positive'].max():.2f}%",
     )
+
     finding_col2.metric(
-        "Highest Negative Sentiment",
+        "Highest negative sentiment",
         percentages["Negative"].idxmax(),
         f"{percentages['Negative'].max():.2f}%",
     )
 
     st.caption(
-        "Text sentiment uses the existing VADER results and is distinct from "
-        "rating-based sentiment. These descriptive results do not establish causation."
+        "Text sentiment uses existing VADER results and is distinct "
+        "from rating-based sentiment. These descriptive results "
+        "do not establish causation."
     )
 
 
 # ============================================================
-# 11. CUSTOMER ISSUE COMPARISON
+# 10. CUSTOMER ISSUE COMPARISON
 # ============================================================
 
 def render_issue_comparison(data):
-    st.divider()
-    st.header("4. Customer Issue Comparison")
-    st.write(
-        "Compare the frequency and relative distribution of approved "
-        "customer feedback categories across banking applications."
+
+    st.subheader("Customer issue comparison")
+    st.caption(
+        "Identify the most frequently reported customer feedback "
+        "categories and compare their distribution across applications."
     )
 
     categories = category_data(data)
 
     if categories.empty:
-        st.info("No valid category assignments are available for the selected filters.")
+        st.info(
+            "No valid category assignments are available "
+            "for the selected filters."
+        )
         return
 
-    counts = pd.crosstab(categories["app_name"], categories["category"])
-    counts = counts.reindex(columns=CATEGORIES, fill_value=0)
+    counts = pd.crosstab(
+        categories["app_name"],
+        categories["category"],
+    )
+
+    counts = counts.reindex(
+        columns=CATEGORIES,
+        fill_value=0,
+    )
+
     percentages = percentage_by_row(counts)
 
     chart_col1, chart_col2 = st.columns(2)
+
     with chart_col1:
-        st.subheader("Customer Issue Distribution")
+        st.markdown("**Customer issue distribution**")
         st.bar_chart(counts)
 
     with chart_col2:
-        st.subheader("Category Distribution Within Each Application (%)")
+        st.markdown("**Category distribution within each application (%)**")
         st.bar_chart(percentages)
 
     count_summary = (
         counts.reset_index()
-        .melt(id_vars="app_name", var_name="Category", value_name="Review Count")
+        .melt(
+            id_vars="app_name",
+            var_name="Category",
+            value_name="Review Count",
+        )
         .rename(columns={"app_name": "Application"})
     )
+
     percentage_summary = (
         percentages.reset_index()
-        .melt(id_vars="app_name", var_name="Category", value_name="Percentage (%)")
+        .melt(
+            id_vars="app_name",
+            var_name="Category",
+            value_name="Percentage (%)",
+        )
         .rename(columns={"app_name": "Application"})
     )
+
     comparison_summary = count_summary.merge(
         percentage_summary,
         on=["Application", "Category"],
         how="left",
     )
 
-    st.subheader("Application Category Comparison")
+    st.markdown("**Application category comparison**")
+
     format_dataframe(
         comparison_summary,
-        {"Review Count": "{:,.0f}", "Percentage (%)": "{:.2f}%"},
+        {
+            "Review Count": "{:,.0f}",
+            "Percentage (%)": "{:.2f}%",
+        },
     )
 
     leading_rows = []
+
     for app_name in counts.index:
+
         app_counts = counts.loc[app_name]
+
         if app_counts.sum() == 0:
             continue
+
         leading_category = app_counts.idxmax()
+
         leading_rows.append(
             {
                 "Application": app_name,
                 "Most Reported Category": leading_category,
                 "Review Count": app_counts.max(),
-                "Percentage (%)": percentages.loc[app_name, leading_category],
+                "Percentage (%)": percentages.loc[
+                    app_name,
+                    leading_category,
+                ],
             }
         )
 
-    st.subheader("Most Reported Customer Issue per Application")
+    st.markdown("**Most reported customer issue per application**")
+
     format_dataframe(
         pd.DataFrame(leading_rows),
-        {"Review Count": "{:,.0f}", "Percentage (%)": "{:.2f}%"},
+        {
+            "Review Count": "{:,.0f}",
+            "Percentage (%)": "{:.2f}%",
+        },
     )
 
     category_presence = counts.gt(0).sum(axis=0)
+
     common_issues = pd.DataFrame(
         {
             "Category": category_presence.index,
@@ -656,7 +938,8 @@ def render_issue_comparison(data):
         ascending=False,
     )
 
-    st.subheader("Common Customer Issues Across Applications")
+    st.markdown("**Common customer issues across applications**")
+
     format_dataframe(
         common_issues,
         {
@@ -665,97 +948,128 @@ def render_issue_comparison(data):
         },
     )
 
-    st.subheader("Key Issue Findings")
     finding_col1, finding_col2 = st.columns(2)
+
+    total_category_counts = counts.sum(axis=0)
+
     finding_col1.metric(
-        "Most Reported Category Overall",
-        counts.sum(axis=0).idxmax(),
-        f"{counts.sum(axis=0).max():,} reviews",
+        "Most reported category overall",
+        total_category_counts.idxmax(),
+        f"{total_category_counts.max():,} reviews",
     )
+
     finding_col2.metric(
-        "Most Widespread Category",
+        "Most widespread category",
         category_presence.idxmax(),
         f"{category_presence.max()} applications",
     )
 
     st.caption(
-        "Category percentages use each application's classified reviews as "
-        "the denominator. A category appearing in several applications does "
-        "not necessarily indicate the same cause or severity."
+        "Category percentages use each application's classified reviews "
+        "as the denominator. A category appearing in several applications "
+        "does not necessarily indicate the same cause or severity."
     )
 
 
 # ============================================================
-# 12. APPLICATION PERFORMANCE TRENDS
+# 11. APPLICATION PERFORMANCE TRENDS
 # ============================================================
 
 def render_performance_trends(data):
-    st.divider()
-    st.header("5. Application Performance Trends")
-    st.write(
-        "Examine monthly changes in review activity, average customer "
-        "ratings and positive text sentiment across applications."
+
+    st.subheader("Application performance trends")
+    st.caption(
+        "Explore monthly changes in review activity, customer ratings "
+        "and positive text sentiment."
     )
 
-    trends = data.dropna(subset=["review_date"]).copy()
+    trends = data.dropna(
+        subset=["review_date"]
+    ).copy()
 
     if trends.empty:
-        st.info("No valid review dates are available for the selected filters.")
+        st.info(
+            "No valid review dates are available "
+            "for the selected filters."
+        )
         return
 
     trends["Review Month"] = (
-        trends["review_date"].dt.to_period("M").dt.to_timestamp()
+        trends["review_date"]
+        .dt.to_period("M")
+        .dt.to_timestamp()
     )
 
-    st.subheader("Monthly Review Volume")
+    st.markdown("**Monthly review volume**")
+
     monthly_volume = (
         trends.groupby(["Review Month", "app_name"])
         .size()
         .unstack(fill_value=0)
         .sort_index()
     )
+
     st.line_chart(monthly_volume)
 
-    st.subheader("Monthly Average Customer Rating")
     rating_trends = valid_rating_data(trends)
 
+    st.markdown("**Monthly average customer rating**")
+
     if rating_trends.empty:
-        monthly_ratings = pd.Series(dtype="float64", name="Average Rating")
-        st.info("No valid customer ratings are available for monthly comparison.")
+
+        monthly_ratings = pd.DataFrame()
+
+        st.info(
+            "No valid customer ratings are available "
+            "for monthly comparison."
+        )
+
     else:
+
         monthly_ratings = (
-            rating_trends.groupby(["Review Month", "app_name"])["rating"]
+            rating_trends.groupby(
+                ["Review Month", "app_name"]
+            )["rating"]
             .mean()
             .unstack()
             .sort_index()
         )
+
         st.line_chart(monthly_ratings)
 
-    st.subheader("Monthly Positive Sentiment")
     sentiment_trends = sentiment_data(trends)
 
+    st.markdown("**Monthly positive text sentiment**")
+
     if sentiment_trends.empty:
-        monthly_positive = pd.Series(
-            dtype="float64",
-            name="Positive Sentiment (%)",
+
+        monthly_positive = pd.DataFrame()
+
+        st.info(
+            "No valid text sentiment results are available "
+            "for monthly comparison."
         )
-        st.info("No valid text sentiment results are available for monthly comparison.")
+
     else:
+
         sentiment_trends = sentiment_trends.copy()
+
         sentiment_trends["Is Positive"] = (
             sentiment_trends["sentiment_text"] == "positive"
         ).astype(int)
 
         monthly_positive = (
-            sentiment_trends.groupby(["Review Month", "app_name"])["Is Positive"]
+            sentiment_trends.groupby(
+                ["Review Month", "app_name"]
+            )["Is Positive"]
             .mean()
             .mul(100)
             .unstack()
             .sort_index()
         )
+
         st.line_chart(monthly_positive)
 
-    # Combine monthly metrics into one summary table.
     volume_summary = (
         trends.groupby(["Review Month", "app_name"])
         .size()
@@ -763,29 +1077,46 @@ def render_performance_trends(data):
     )
 
     if rating_trends.empty:
-        rating_summary = pd.Series(dtype="float64", name="Average Rating")
+
+        rating_summary = pd.Series(
+            dtype="float64",
+            name="Average Rating",
+        )
+
     else:
+
         rating_summary = (
-            rating_trends.groupby(["Review Month", "app_name"])["rating"]
+            rating_trends.groupby(
+                ["Review Month", "app_name"]
+            )["rating"]
             .mean()
             .rename("Average Rating")
         )
 
     if sentiment_trends.empty:
+
         sentiment_summary = pd.Series(
             dtype="float64",
             name="Positive Sentiment (%)",
         )
+
     else:
+
         sentiment_summary = (
-            sentiment_trends.groupby(["Review Month", "app_name"])["Is Positive"]
+            sentiment_trends.groupby(
+                ["Review Month", "app_name"]
+            )["Is Positive"]
             .mean()
             .mul(100)
             .rename("Positive Sentiment (%)")
         )
 
     monthly_summary = pd.concat(
-        [volume_summary, rating_summary, sentiment_summary],
+        [
+            volume_summary,
+            rating_summary,
+            sentiment_summary,
+        ],
         axis=1,
     ).reset_index().rename(
         columns={
@@ -794,7 +1125,8 @@ def render_performance_trends(data):
         }
     )
 
-    st.subheader("Monthly Performance Summary")
+    st.markdown("**Monthly performance summary**")
+
     format_dataframe(
         monthly_summary,
         {
@@ -804,7 +1136,11 @@ def render_performance_trends(data):
         },
     )
 
-    st.metric("Months Covered", f"{trends['Review Month'].nunique():,}")
+    st.metric(
+        "Months covered",
+        f"{trends['Review Month'].nunique():,}",
+    )
+
     st.caption(
         "Monthly metrics use records with valid dates and the relevant "
         "measurements. Missing ratings or sentiment values are excluded "
@@ -813,43 +1149,50 @@ def render_performance_trends(data):
 
 
 # ============================================================
-# 13. KEY COMPARISON INSIGHTS
+# 12. KEY COMPARISON INSIGHTS
 # ============================================================
 
 def render_comparison_insights(data):
-    st.divider()
-    st.header("6. Key Comparison Insights")
-    st.write(
-        "Review the main differences in customer feedback across the "
-        "selected applications and review period."
-    )
 
-    if data.empty:
-        st.info("No data is available to generate comparison insights.")
-        return
+    st.subheader("Key comparison insights")
+    st.caption(
+        "A concise summary of the main differences in customer "
+        "feedback across the selected applications."
+    )
 
     results = []
 
     # Review volume
     review_volumes = data["app_name"].value_counts()
+
     if not review_volumes.empty:
+
         add_insight(
             results,
             "Review Volume",
             review_volumes.idxmax(),
-            f"{review_volumes.max():,} reviews in the selected dataset.",
+            (
+                f"{review_volumes.max():,} reviews "
+                "in the selected dataset."
+            ),
         )
 
     # Average rating
     ratings = valid_rating_data(data)
+
     if not ratings.empty:
-        average_ratings = ratings.groupby("app_name")["rating"].mean()
+
+        average_ratings = (
+            ratings.groupby("app_name")["rating"].mean()
+        )
+
         add_insight(
             results,
             "Highest Average Rating",
             average_ratings.idxmax(),
             f"Average rating of {average_ratings.max():.2f} / 5.",
         )
+
         add_insight(
             results,
             "Lowest Average Rating",
@@ -859,7 +1202,9 @@ def render_comparison_insights(data):
 
     # Text sentiment
     sentiments = sentiment_data(data)
+
     if not sentiments.empty:
+
         distribution = pd.crosstab(
             sentiments["app_name"],
             sentiments["sentiment_text"],
@@ -878,21 +1223,29 @@ def render_comparison_insights(data):
             results,
             "Highest Positive Sentiment",
             positive_app,
-            f"{distribution.loc[positive_app, 'positive']:.2f}% "
-            "of valid text sentiment results.",
+            (
+                f"{distribution.loc[positive_app, 'positive']:.2f}% "
+                "of valid text sentiment results."
+            ),
         )
+
         add_insight(
             results,
             "Highest Negative Sentiment",
             negative_app,
-            f"{distribution.loc[negative_app, 'negative']:.2f}% "
-            "of valid text sentiment results.",
+            (
+                f"{distribution.loc[negative_app, 'negative']:.2f}% "
+                "of valid text sentiment results."
+            ),
         )
 
     # Category insights
     categories = category_data(data)
+
     if not categories.empty:
+
         category_counts = categories["category"].value_counts()
+
         add_insight(
             results,
             "Most Reported Category",
@@ -906,50 +1259,63 @@ def render_comparison_insights(data):
         )
 
         leading_rows = []
+
         for app_name in app_category_counts.index:
+
             app_counts = app_category_counts.loc[app_name]
+
             if app_counts.sum() == 0:
                 continue
 
             leading_category = app_counts.idxmax()
+
             leading_rows.append(
                 {
                     "Application": app_name,
                     "Leading Category": leading_category,
                     "Review Count": app_counts.max(),
-                    "Percentage (%)": app_counts.max() / app_counts.sum() * 100,
+                    "Percentage (%)": (
+                        app_counts.max() / app_counts.sum()
+                    ) * 100,
                 }
             )
 
-        st.subheader("Leading Customer Issue per Application")
+        st.markdown("**Leading customer issue per application**")
+
         format_dataframe(
             pd.DataFrame(leading_rows),
-            {"Review Count": "{:,.0f}", "Percentage (%)": "{:.2f}%"},
+            {
+                "Review Count": "{:,.0f}",
+                "Percentage (%)": "{:.2f}%",
+            },
         )
 
-    st.subheader("Overall Comparison Findings")
+    st.markdown("**Overall comparison findings**")
+
     if results:
         format_dataframe(pd.DataFrame(results))
     else:
-        st.info("There is insufficient valid information to generate comparative findings.")
+        st.info(
+            "There is insufficient valid information "
+            "to generate comparative findings."
+        )
 
-    st.subheader("Interpreting the Results")
-    st.write(
-        """
-        These findings provide a descriptive comparison of customer
-        feedback across the selected banking applications.
+    with st.expander("How to interpret these findings"):
 
-        Higher review volumes indicate greater representation in the
-        collected dataset, not necessarily a larger customer base.
-
-        Average ratings and sentiment percentages should be interpreted
-        alongside the number of reviews available for each application.
-
-        The findings describe observed customer feedback and should not
-        be interpreted as proof of the underlying causes of satisfaction
-        or dissatisfaction.
-        """
-    )
+        st.markdown(
+            """
+            - Higher review volumes indicate greater representation in
+              the collected dataset, not necessarily a larger customer base.
+            - Average ratings and sentiment percentages should be interpreted
+              alongside the number of reviews available for each application.
+            - Rating-based sentiment and text-based sentiment are different
+              measurements and should not be treated as interchangeable.
+            - Category percentages describe the distribution of classified
+              reviews, not necessarily the severity of an issue.
+            - These findings describe observed customer feedback and do not
+              establish the underlying causes of satisfaction or dissatisfaction.
+            """
+        )
 
     st.caption(
         "Findings are recalculated using the active dataset and selected "
@@ -958,11 +1324,13 @@ def render_comparison_insights(data):
 
 
 # ============================================================
-# 14. FOOTER
+# 13. FOOTER
 # ============================================================
 
 def render_footer():
+
     st.divider()
+
     st.caption(
         "Sauti Insights | Kenyan Digital Banking Customer Voice Intelligence"
     )
@@ -973,21 +1341,60 @@ def render_footer():
 # ============================================================
 
 def main():
-    """Run the dashboard in its intended top-to-bottom order."""
+
     reviews = load_comparison_data()
 
+    # Standard page header
     render_page_header()
+
+    # Shared filters
     filtered_reviews = apply_comparison_filters(reviews)
 
-    render_application_overview(filtered_reviews)
-    render_rating_comparison(filtered_reviews)
-    render_sentiment_comparison(filtered_reviews)
-    render_issue_comparison(filtered_reviews)
-    render_performance_trends(filtered_reviews)
-    render_comparison_insights(filtered_reviews)
+    # KPI metrics respond to the shared application and date filters
+    render_comparison_metrics(filtered_reviews)
+
+    st.divider()
+
+    # Dashboard sections
+    (
+        overview_tab,
+        ratings_tab,
+        sentiment_tab,
+        categories_tab,
+        trends_tab,
+        insights_tab,
+    ) = st.tabs(
+        [
+            "Overview",
+            "Ratings",
+            "Sentiment",
+            "Categories",
+            "Trends",
+            "Insights",
+        ]
+    )
+
+    with overview_tab:
+        render_application_overview(filtered_reviews)
+
+    with ratings_tab:
+        render_rating_comparison(filtered_reviews)
+
+    with sentiment_tab:
+        render_sentiment_comparison(filtered_reviews)
+
+    with categories_tab:
+        render_issue_comparison(filtered_reviews)
+
+    with trends_tab:
+        render_performance_trends(filtered_reviews)
+
+    with insights_tab:
+        render_comparison_insights(filtered_reviews)
 
     render_footer()
 
 
 if __name__ == "__main__":
     main()
+
