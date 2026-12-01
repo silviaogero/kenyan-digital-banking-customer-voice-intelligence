@@ -1,3 +1,5 @@
+![Sauti Insights - Kenya Banking Review Dashboard](assets/sauti_insights_banner.png)
+
 # Kenyan Digital Banking Customer Voice Intelligence
 
 An NLP data science capstone (Group 2) that analyses Google Play Store reviews of three Kenyan mobile banking apps (**Equity Mobile**, **KCB Mobile** and **MCo-opCash**) to find out what customers complain about and praise, how that changes over time, and whether a model can classify reviews into issue categories automatically. The project follows the CRISP-DM process.
@@ -36,6 +38,7 @@ Group 2: Silvia Ogero, Sam Binyanya, Kevin Ngunjiri, Shalom Cheptoo.
 ```
 .
 ├── app/                  Streamlit app (planned)
+├── assets/               Project banners and visual assets
 ├── data/
 │   ├── raw/              Private scrape and the KBA survey files. Never committed
 │   ├── processed/        Anonymised working data and EDA outputs
@@ -51,17 +54,19 @@ Group 2: Silvia Ogero, Sam Binyanya, Kevin Ngunjiri, Shalom Cheptoo.
 │   └── evaluation/       Metrics
 ├── tableau/              Dashboard files
 ├── tests/
-└── requirements.txt
+├── requirements.txt      Core runtime, ML, NLP and Streamlit dependencies
+└── requirements-dev.txt  Development, notebook and testing dependencies
 ```
 
 ## Getting started
 
-1. Clone the repository and create a virtual environment (Python 3.10 or newer).
-2. Install the dependencies:
+1. Clone the repository and create a virtual environment (Python 3.10 or newer):
    ```bash
-   pip install -r requirements.txt
-   ```
-3. Run every command from the repository root, so that `src` imports resolve.
+   python -m venv .venv
+   # Windows (PowerShell)
+   .\.venv\Scripts\Activate.ps1
+   # macOS / Linux
+   source .venv/bin/activate
 
 ## Data privacy
 
