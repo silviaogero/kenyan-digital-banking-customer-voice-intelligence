@@ -1,0 +1,152 @@
+{
+  "model_name": "E1 Multilingual embeddings + Logistic Regression (balanced)",
+  "evaluated_on": "frozen test set of 308 reviews",
+  "test_size": 308,
+  "categories": [
+    "APP_PERFORMANCE",
+    "CUSTOMER_SUPPORT",
+    "LOGIN_AUTHENTICATION",
+    "OTHER / UNCLEAR",
+    "POSITIVE_EXPERIENCE",
+    "SERVICE_LIMITATIONS",
+    "TRANSACTION_ISSUES"
+  ],
+  "summary": {
+    "accuracy": 0.801948051948052,
+    "macro_f1": 0.5870520461947402,
+    "weighted_f1": 0.8146291563266227,
+    "macro_precision": 0.561391321569297,
+    "macro_recall": 0.6513113519639534
+  },
+  "macro_f1_95_interval": [
+    0.4857079062997782,
+    0.6680282838572846
+  ],
+  "per_class": {
+    "APP_PERFORMANCE": {
+      "precision": 0.7222222222222222,
+      "recall": 0.5098039215686274,
+      "f1": 0.5977011494252874,
+      "support": 51
+    },
+    "CUSTOMER_SUPPORT": {
+      "precision": 0.3333333333333333,
+      "recall": 0.5,
+      "f1": 0.4,
+      "support": 4
+    },
+    "LOGIN_AUTHENTICATION": {
+      "precision": 0.7419354838709677,
+      "recall": 0.8518518518518519,
+      "f1": 0.7931034482758621,
+      "support": 27
+    },
+    "OTHER / UNCLEAR": {
+      "precision": 0.36363636363636365,
+      "recall": 0.7058823529411765,
+      "f1": 0.48,
+      "support": 17
+    },
+    "POSITIVE_EXPERIENCE": {
+      "precision": 0.9942528735632183,
+      "recall": 0.9202127659574468,
+      "f1": 0.9558011049723757,
+      "support": 188
+    },
+    "SERVICE_LIMITATIONS": {
+      "precision": 0.4666666666666667,
+      "recall": 0.5,
+      "f1": 0.4827586206896552,
+      "support": 14
+    },
+    "TRANSACTION_ISSUES": {
+      "precision": 0.3076923076923077,
+      "recall": 0.5714285714285714,
+      "f1": 0.4,
+      "support": 7
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "APP_PERFORMANCE",
+      "CUSTOMER_SUPPORT",
+      "LOGIN_AUTHENTICATION",
+      "OTHER / UNCLEAR",
+      "POSITIVE_EXPERIENCE",
+      "SERVICE_LIMITATIONS",
+      "TRANSACTION_ISSUES"
+    ],
+    "rows_are": "actual",
+    "columns_are": "predicted",
+    "counts": [
+      [
+        26,
+        2,
+        7,
+        10,
+        0,
+        3,
+        3
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        2,
+        0,
+        23,
+        0,
+        0,
+        1,
+        1
+      ],
+      [
+        3,
+        1,
+        0,
+        12,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        10,
+        173,
+        2,
+        1
+      ],
+      [
+        4,
+        0,
+        0,
+        1,
+        1,
+        7,
+        1
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        2,
+        4
+      ]
+    ]
+  },
+  "notes": [
+    "Scores come from the model trained on the development reviews only.",
+    "The saved final model was retrained on all 1,500 labelled reviews and has no separate held-out score.",
+    "Small categories have very few test reviews, so their scores are noisy."
+  ]
+}

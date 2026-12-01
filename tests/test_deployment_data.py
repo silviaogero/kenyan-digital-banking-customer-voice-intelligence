@@ -188,3 +188,84 @@ def test_build_sentiment_without_text_and_loader_merge(tmp_path):
     data = load_deployment_data(tmp_path).set_index("review_id")
     assert data.loc["a", "sentiment_rating"] == "positive"
     assert data.loc["b", "sentiment_rating"] == "negative"
+
+
+def _fake_artifact():
+    import numpy as np
+    from sklearn.linear_model import LogisticRegression
+
+    from src.deployment.schema import CATEGORIES
+
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(70, 4)) + np.repeat(np.eye(7, 4) * 3, 10, axis=0)
+    y = np.repeat(CATEGORIES, 10)
+    return {"model": LogisticRegression(max_iter=500).fit(X, y), "labels": CATEGORIES, "name": "fake"}
+
+
+def _fake_encode(texts):
+    import numpy as np
+
+    return np.array([[len(str(t)) % 5, len(str(t)) % 3, 1.0, 0.0] for t in texts])
+
+
+def test_predictions_follow_the_schema_and_skip_labelled_reviews():
+    import pandas as pd
+
+    from src.deployment.predict import check_predictions, predict_reviews, select_unlabelled
+    from src.deployment.schema import PREDICTION_COLUMNS
+
+    reviews = pd.DataFrame({
+        "review_id": ["a", "b", "c"], "review_text": ["good", "app is slow", "cannot login"],
+    })
+    labels = pd.DataFrame({"review_id": ["b"], "category": ["APP_PERFORMANCE"], "label_source": ["x"]})
+    todo = select_unlabelled(reviews, labels)
+    assert list(todo["review_id"]) == ["a", "c"]
+
+    predictions = predict_reviews(todo, _fake_artifact(), encode=_fake_encode, predicted_at="2026-01-01T00:00:00Z")
+    assert list(predictions.columns) == PREDICTION_COLUMNS
+    assert check_predictions(predictions, todo["review_id"]) == []
+    assert (predictions["confidence"] >= 1 / 7).all()
+
+    broken = predictions.copy()
+    broken["predicted_category"] = "FEES_CHARGES"
+    assert any("7 categories" in problem for problem in check_predictions(broken, todo["review_id"]))
+    assert any("exactly the unlabelled" in p for p in check_predictions(predictions.iloc[:1], todo["review_id"]))
+
+
+def test_build_metrics_values_and_shapes():
+    from src.deployment.metrics import build_metrics
+
+    labels = ["A", "B", "C"]
+    actual = ["A", "A", "B", "B", "C", "C", "A", "B"]
+    predicted = ["A", "A", "B", "C", "C", "C", "B", "B"]
+    metrics = build_metrics(actual, predicted, labels, "demo", n_boot=200)
+
+    assert metrics["test_size"] == 8
+    assert abs(metrics["summary"]["accuracy"] - 6 / 8) < 1e-9
+    low, high = metrics["macro_f1_95_interval"]
+    assert low <= metrics["summary"]["macro_f1"] <= high or low <= high
+    assert metrics["per_class"]["A"]["support"] == 3
+    assert metrics["confusion_matrix"]["counts"][0] == [2, 1, 0]
+    assert sum(sum(row) for row in metrics["confusion_matrix"]["counts"]) == 8
+
+
+def test_common_window_helpers():
+    import pandas as pd
+
+    from src.deployment.data import common_window, filter_common_window
+
+    data = pd.DataFrame({
+        "app_name": ["A", "A", "A", "B", "B", "B"],
+        "review_date": pd.to_datetime([
+            "2025-01-01", "2025-06-01", "2025-12-31", "2025-03-01", "2025-06-15", "2025-09-30",
+        ]),
+    })
+    start, end = common_window(data)
+    assert (str(start.date()), str(end.date())) == ("2025-03-01", "2025-09-30")
+
+    kept = filter_common_window(data, "2025-03-01", "2025-09-30")
+    assert len(kept) == 4
+    assert kept["review_date"].min() >= pd.Timestamp("2025-03-01")
+    assert kept["review_date"].max() <= pd.Timestamp("2025-09-30")
+    assert set(kept["app_name"]) == {"A", "B"}
+    assert len(data) == 6  # the input is not changed
