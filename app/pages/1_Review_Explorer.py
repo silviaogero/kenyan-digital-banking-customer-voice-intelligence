@@ -29,7 +29,6 @@ from app.utils.ui import apply_app_style, render_sidebar
 
 st.set_page_config(
     page_title="Review Explorer | Sauti Insights",
-    page_icon="🔎",
     layout="wide"
 )
 
