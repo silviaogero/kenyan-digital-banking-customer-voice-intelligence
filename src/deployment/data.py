@@ -30,6 +30,26 @@ OUTPUT_COLUMNS = [
 ]
 
 
+# The three apps cover different periods: KCB starts on 2025-02-28 and MCo-opCash ends on
+# 2026-10-13. Comparing apps is fair only inside the dates all three share.
+COMMON_WINDOW_START = "2025-02-28"
+COMMON_WINDOW_END = "2026-10-13"
+
+
+def common_window(data: pd.DataFrame) -> tuple[pd.Timestamp, pd.Timestamp]:
+    """The dates every app covers: the latest first review to the earliest last review."""
+    per_app = data.groupby("app_name")["review_date"].agg(["min", "max"])
+    return per_app["min"].max(), per_app["max"].min()
+
+
+def filter_common_window(
+    data: pd.DataFrame, start: str = COMMON_WINDOW_START, end: str = COMMON_WINDOW_END
+) -> pd.DataFrame:
+    """Keep only reviews from ``start`` to ``end``, both days included, for fair app comparisons."""
+    dates = pd.to_datetime(data["review_date"])
+    return data[(dates >= pd.Timestamp(start)) & (dates <= pd.Timestamp(end))].reset_index(drop=True)
+
+
 def load_deployment_data(directory=DEPLOYMENT_DIR) -> pd.DataFrame:
     """One row per historical review, with its category and where that category came from.
 

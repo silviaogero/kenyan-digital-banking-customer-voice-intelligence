@@ -247,3 +247,25 @@ def test_build_metrics_values_and_shapes():
     assert metrics["per_class"]["A"]["support"] == 3
     assert metrics["confusion_matrix"]["counts"][0] == [2, 1, 0]
     assert sum(sum(row) for row in metrics["confusion_matrix"]["counts"]) == 8
+
+
+def test_common_window_helpers():
+    import pandas as pd
+
+    from src.deployment.data import common_window, filter_common_window
+
+    data = pd.DataFrame({
+        "app_name": ["A", "A", "A", "B", "B", "B"],
+        "review_date": pd.to_datetime([
+            "2025-01-01", "2025-06-01", "2025-12-31", "2025-03-01", "2025-06-15", "2025-09-30",
+        ]),
+    })
+    start, end = common_window(data)
+    assert (str(start.date()), str(end.date())) == ("2025-03-01", "2025-09-30")
+
+    kept = filter_common_window(data, "2025-03-01", "2025-09-30")
+    assert len(kept) == 4
+    assert kept["review_date"].min() >= pd.Timestamp("2025-03-01")
+    assert kept["review_date"].max() <= pd.Timestamp("2025-09-30")
+    assert set(kept["app_name"]) == {"A", "B"}
+    assert len(data) == 6  # the input is not changed

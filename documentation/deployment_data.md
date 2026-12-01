@@ -186,3 +186,26 @@ Run, from the project root:
     python -m scripts.build_model_metrics
 
 The script stops without writing if the macro-F1 differs from the 0.587 reported in notebook 10.
+
+## Common date window
+
+The apps cover different periods: Equity Mobile 2024-12-30 to 2026-11-12, KCB Mobile 2025-02-28 to
+2026-11-12 and MCo-opCash Retail 2024-11-01 to 2026-10-13. Comparing them over their full histories would
+mix different time periods, so comparisons between apps use the dates all three share:
+**2025-02-28 to 2026-10-13**, both days included. KCB starts latest and MCo-opCash ends earliest.
+
+| App | Reviews in the window |
+| --- | --- |
+| Equity Mobile | 9,079 |
+| KCB Mobile | 5,015 |
+| MCo-opCash Retail | 365 |
+| All apps | 14,459 |
+
+In code, from `src/deployment/data.py`:
+
+    from src.deployment.data import load_deployment_data, filter_common_window
+
+    window = filter_common_window(load_deployment_data())
+
+`common_window(data)` works the window out from the data, and `filter_common_window` accepts other dates. The
+data files are not changed.
