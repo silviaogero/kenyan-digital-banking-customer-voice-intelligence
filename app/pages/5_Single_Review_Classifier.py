@@ -23,13 +23,18 @@ from src.deployment.schema import CATEGORIES
 
 
 # ============================================================
-# 1. PAGE CONFIGURATION
+# 1. PAGE CONFIGURATION AND SHARED UI
 # ============================================================
 
+PAGE_TITLE = "Single Review Classifier | Sauti Insights"
+MODEL_PATH = PROJECT_ROOT / "models" / "final_model.joblib"
+LOGO_PATH = PROJECT_ROOT / "app" / "assets" / "streamlitlogo.png"
+
 st.set_page_config(
-    page_title="Single Review Classifier | Sauti Insights",
-    page_icon="🔍",
+    page_title="Sauti Insights | Single Review Classifier",
+    page_icon=str(LOGO_PATH) if LOGO_PATH.exists() else "📊",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
 apply_app_style()
@@ -37,11 +42,82 @@ render_sidebar()
 
 
 # ============================================================
-# 2. MODEL CONFIGURATION, VALIDATION AND LOADING
+# 2. PAGE-SPECIFIC STYLING
 # ============================================================
 
-MODEL_PATH = PROJECT_ROOT / "models" / "final_model.joblib"
+st.markdown(
+    """
+    <style>
+    .page-header {
+        background: linear-gradient(
+            115deg,
+            #0B2F59 0%,
+            #104B70 65%,
+            #087F91 100%
+        );
+        padding: 24px 28px;
+        border-radius: 16px;
+        margin-bottom: 22px;
+    }
+    .page-eyebrow {
+        color: #5DE0C0;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.3px;
+        margin-bottom: 8px;
+    }
+    .page-title {
+        color: #FFFFFF;
+        font-size: 28px;
+        font-weight: 750;
+        margin: 0 0 8px 0;
+    }
+    .page-description {
+        color: #DCEAF5;
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0;
+        max-width: 800px;
+    }
+    .section-heading {
+        color: #0B2F59;
+        font-size: 19px;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+    .section-description {
+        color: #718096;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 16px;
+    }
+    .info-panel {
+        background: #F3F7FB;
+        border: 1px solid #E5EAF0;
+        border-radius: 12px;
+        padding: 16px 18px;
+    }
+    .info-panel-title {
+        color: #0B2F59;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+    .info-panel-text {
+        color: #64748B;
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 0;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
+
+# ============================================================
+# 3. MODEL VALIDATION AND LOADING
+# ============================================================
 
 def validate_model_artifact(model_artifact):
     """Validate the saved model artifact and its approved categories."""
@@ -120,7 +196,7 @@ except Exception as exc:
 
 
 # ============================================================
-# 3. CLASSIFICATION LOGIC
+# 4. CLASSIFICATION LOGIC
 # ============================================================
 
 def classify_review(review_text, model_artifact, encoder):
@@ -188,86 +264,84 @@ def classify_review(review_text, model_artifact, encoder):
 
 
 # ============================================================
-# 4. PAGE HEADER AND MODEL INFORMATION
+# 5. PAGE HEADER
 # ============================================================
 
-st.title("🔍 Single Review Classifier")
-
-st.write(
+st.html(
     """
-    Classify an individual customer review to identify the main issue
-    or experience expressed by the customer. The classifier uses the
-    review text to predict one of the approved customer feedback categories.
+    <div class="page-header">
+        <div class="page-eyebrow">
+            CUSTOMER FEEDBACK CLASSIFICATION
+        </div>
+        <h1 class="page-title">
+            Single Review Classifier
+        </h1>
+        <p class="page-description">
+            Analyse an individual banking review and identify the main
+            customer feedback category using the trained classification model.
+        </p>
+    </div>
     """
 )
 
-st.divider()
 
-st.header("Classification Information")
+# ============================================================
+# 6. REVIEW INPUT
+# ============================================================
 
-st.write(
-    "The classifier uses the existing trained machine learning model "
-    "to assign a category to the submitted review."
-)
-
-st.caption(f"Approved classification categories: {len(CATEGORIES)}")
-
-with st.expander("View approved classification categories"):
-    for category in CATEGORIES:
-        st.write(f"- {category}")
-
-if model_load_error is None:
-    st.success("Classification model loaded successfully.")
-else:
+if model_load_error is not None:
     st.error(
-        "The classification model could not be loaded. "
+        "The classification model is currently unavailable. "
         "Please contact the application administrator."
     )
-    st.caption("Check the application logs for technical details.")
+    st.caption(
+        "Classification cannot proceed until the model is available. "
+        "Check the application logs for the technical details."
+    )
+
+st.markdown(
+    '<div class="section-heading">Classify a Customer Review</div>',
+    unsafe_allow_html=True,
+)
+st.markdown(
+    """
+    <div class="section-description">
+        Enter the customer's feedback below to identify the issue
+        or experience being reported.
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 
-# ============================================================
-# 5. REVIEW INPUT AND APPLICATION CONTEXT
-# ============================================================
 
 st.divider()
-st.header("Submit a Customer Review")
 
-st.write(
+st.markdown(
+    '<div class="section-heading">Classify a Customer Review</div>',
+    unsafe_allow_html=True,
+)
+st.markdown(
     """
-    Enter the review you want to classify and select the banking
-    application associated with it. The application name is retained
-    as context; classification is based on review text only.
-    """
+    <div class="section-description">
+        Select the banking application and enter the review exactly as
+        the customer wrote it. You can classify one review at a time.
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
 with st.form("single_review_form", clear_on_submit=False):
-    selected_app = st.selectbox(
-        "Banking Application",
-        options=[
-            "Equity Mobile",
-            "KCB Mobile",
-            "MCo-opCash Retail",
-            "Other / Not Listed",
-        ],
-    )
-
-    custom_app = ""
-    if selected_app == "Other / Not Listed":
-        custom_app = st.text_input(
-            "Enter Banking Application Name",
-            placeholder="e.g. Another banking application",
-        )
-
     review_text = st.text_area(
-        "Customer Review",
+        "Customer review",
         placeholder=(
             "Enter the customer's review here...\n\n"
             "Example: I cannot log in to my account after the latest "
             "application update."
         ),
-        height=160,
+        height=170,
         max_chars=5000,
+        help="Enter the review text only. Maximum length: 5,000 characters.",
     )
 
     submitted = st.form_submit_button(
@@ -280,19 +354,9 @@ with st.form("single_review_form", clear_on_submit=False):
 
 # A new submission replaces the previous input and invalidates old results.
 if submitted:
-    application_name = (
-        custom_app.strip()
-        if selected_app == "Other / Not Listed"
-        else selected_app
-    )
     cleaned_review = review_text.strip()
 
     validation_errors = []
-
-    if not application_name:
-        validation_errors.append(
-            "Please provide the banking application name."
-        )
 
     if not cleaned_review:
         validation_errors.append("Please enter a customer review.")
@@ -302,15 +366,17 @@ if submitted:
         )
 
     if validation_errors:
-        st.session_state.pop("classifier_input", None)
-        st.session_state.pop("classifier_results", None)
-        st.session_state.pop("classified_input", None)
+        for key in (
+            "classifier_input",
+            "classifier_results",
+            "classified_input",
+        ):
+            st.session_state.pop(key, None)
 
         for error in validation_errors:
             st.error(error)
     else:
         new_input = {
-            "app_name": application_name,
             "review_text": cleaned_review,
         }
 
@@ -320,7 +386,7 @@ if submitted:
 
 
 # ============================================================
-# 6. CLASSIFICATION EXECUTION AND RESULTS
+# 7. CLASSIFICATION EXECUTION AND RESULTS
 # ============================================================
 
 if (
@@ -361,28 +427,43 @@ if (
             )
             print(f"Single Review Classifier Error: {exc}")
 
-    # Render results only when inference completed successfully.
     if "classifier_results" in st.session_state:
         results = st.session_state["classifier_results"]
 
         st.divider()
-        st.header("Classification Results")
 
-        st.caption(f"Application: {submitted_review['app_name']}")
+        st.markdown(
+            '<div class="section-heading">Classification results</div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            """
+            <div class="section-description">
+                The model's predicted category and estimated probabilities
+                for the submitted review are shown below.
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-        with st.expander("View Submitted Review"):
+        with st.expander("View submitted review"):
             st.write(submitted_review["review_text"])
 
         predicted_category = results["predicted_category"]
         predicted_probability = results["probabilities"][predicted_category]
+        display_category = predicted_category.replace("_", " ").title()
 
-        st.subheader("Predicted Customer Feedback Category")
-        st.success(predicted_category.replace("_", " ").title())
+        result_col1, result_col2 = st.columns([1.4, 1])
 
-        st.metric(
-            label="Estimated Model Probability",
-            value=f"{predicted_probability:.2%}",
-        )
+        with result_col1:
+            st.markdown("**Predicted customer feedback category**")
+            st.success(display_category)
+
+        with result_col2:
+            st.metric(
+                label="Estimated model probability",
+                value=f"{predicted_probability:.2%}",
+            )
 
         probability_df = pd.DataFrame(
             [
@@ -394,24 +475,28 @@ if (
             ]
         ).sort_values("Probability", ascending=False)
 
-        st.subheader("Category Probability Breakdown")
+        st.markdown("**Category probability breakdown**")
 
-        st.bar_chart(
-            probability_df.set_index("Category")["Probability"],
-            x_label="Category",
-            y_label="Estimated probability",
-        )
+        chart_col, table_col = st.columns([1.35, 1])
 
-        display_df = probability_df.copy()
-        display_df["Probability"] = display_df["Probability"].map(
-            lambda value: f"{value:.2%}"
-        )
+        with chart_col:
+            st.bar_chart(
+                probability_df.set_index("Category")["Probability"],
+                x_label="Category",
+                y_label="Estimated probability",
+            )
 
-        st.dataframe(
-            display_df,
-            use_container_width=True,
-            hide_index=True,
-        )
+        with table_col:
+            display_df = probability_df.copy()
+            display_df["Probability"] = display_df["Probability"].map(
+                lambda value: f"{value:.2%}"
+            )
+
+            st.dataframe(
+                display_df,
+                use_container_width=True,
+                hide_index=True,
+            )
 
         st.info(
             "These values are the model's estimated class probabilities. "
@@ -423,6 +508,7 @@ if (
 
         if st.button(
             "Classify Another Review",
+            type="primary",
             use_container_width=True,
         ):
             for key in (
@@ -436,7 +522,7 @@ if (
 
 
 # ============================================================
-# 7. FOOTER
+# 8. FOOTER
 # ============================================================
 
 st.divider()
@@ -444,5 +530,6 @@ st.divider()
 st.caption(
     "Sauti Insights | Kenyan Digital Banking Customer Voice Intelligence"
 )
+
 
 
