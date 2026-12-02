@@ -46,8 +46,10 @@ st.set_page_config(
 # ==================================================
 # 3. APPLICATION UTILITIES
 # ==================================================
-
-from src.deployment.data import load_deployment_data
+from src.deployment.dataset_manager import (
+    get_active_dataset,
+    render_dataset_selector,
+)
 
 from app.utils.ui import (
     apply_app_style,
@@ -55,13 +57,13 @@ from app.utils.ui import (
     render_metric_card,
 )
 
-
 # ==================================================
 # 4. GLOBAL STYLING AND NAVIGATION
 # ==================================================
 
 apply_app_style()
 render_sidebar()
+render_dataset_selector()
 
 
 # ==================================================
@@ -194,25 +196,17 @@ st.html(
     """
 )
 
-
 # ==================================================
-# 7. LOAD DEPLOYMENT DATA
+# 7. LOAD ACTIVE DATASET
 # ==================================================
-
-@st.cache_data(show_spinner="Loading sentiment data...")
-def get_sentiment_data():
-    return load_deployment_data()
-
 
 try:
-
-    reviews = get_sentiment_data()
+    reviews = get_active_dataset()
 
 except Exception as exc:
-
     st.error(
-        "Unable to load sentiment data. "
-        "Please check the deployment data configuration."
+        "Unable to load the selected review dataset. "
+        "Please check the dataset configuration."
     )
 
     with st.expander("Technical error details"):
@@ -220,6 +214,8 @@ except Exception as exc:
 
     st.stop()
 
+# Keep the original selected dataset size for the filter summary.
+dataset_total = len(reviews)
 
 # ==================================================
 # 8. VERIFY EXPECTED DATA STRUCTURE
@@ -251,11 +247,27 @@ if missing_columns:
     st.stop()
 
 
+# Check which dataset is currently selected.
+selected_mode = st.session_state.get(
+    "dataset_mode",
+    "Historical Reviews",
+)
+
+
+# Handle empty datasets.
 if reviews.empty:
 
-    st.warning(
-        "No sentiment records are currently available."
-    )
+    if selected_mode == "New Uploaded Reviews":
+        st.info(
+            "There are no published reviews available yet. "
+            "Upload, process and publish a CSV file through "
+            "the CSV Upload page."
+        )
+
+    else:
+        st.warning(
+            "No historical sentiment records are currently available."
+        )
 
     st.stop()
 
@@ -456,7 +468,7 @@ if reviews.empty:
 
 st.caption(
     f"Showing **{len(reviews):,}** of "
-    f"**{len(get_sentiment_data()):,}** historical reviews "
+    f"**{dataset_total:,}** reviews in the selected dataset "
     "based on the selected filters."
 )
 
@@ -820,7 +832,7 @@ with overview_tab:
         """
         <div class="section-description">
             A high-level summary of customer satisfaction and
-            dissatisfaction across all available historical reviews.
+            dissatisfaction across all reviews in the selected dataset.
         </div>
         """,
         unsafe_allow_html=True,
@@ -836,7 +848,7 @@ with overview_tab:
         metric_cols[0],
         "Total Reviews",
         f"{total_reviews:,}",
-        "All available historical reviews",
+        "All reviews in the selected dataset",
     )
 
     render_metric_card(

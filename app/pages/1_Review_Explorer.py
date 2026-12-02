@@ -2,8 +2,8 @@
 """
 Sauti Insights - Review Explorer
 
-Explore, search, filter and export historical
-customer reviews across digital banking applications.
+Explore, search, filter and export customer
+reviews across digital banking applications.
 """
 
 from pathlib import Path
@@ -25,6 +25,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 LOGO_PATH = PROJECT_ROOT / "app" / "assets" / "streamlitlogo.png"
 
+
 # ==================================================
 # 2. PAGE CONFIGURATION
 # ==================================================
@@ -36,7 +37,10 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-from src.deployment.data import load_deployment_data
+from src.deployment.dataset_manager import (
+    get_active_dataset,
+    render_dataset_selector,
+)
 
 from app.utils.ui import (
     apply_app_style,
@@ -51,6 +55,7 @@ from app.utils.ui import (
 
 apply_app_style()
 render_sidebar()
+render_dataset_selector()
 
 
 # ==================================================
@@ -141,8 +146,8 @@ st.html(
         </h1>
 
         <p class="page-description">
-            Search, filter and investigate historical customer
-            feedback across Kenya's digital banking applications.
+            Search, filter and investigate customer feedback
+            across Kenya's digital banking applications.
         </p>
 
     </div>
@@ -170,23 +175,18 @@ EXPECTED_COLUMNS = [
 
 
 # ==================================================
-# 7. LOAD DEPLOYMENT DATA
+# 7. LOAD ACTIVE DATASET
 # ==================================================
-
-@st.cache_data(show_spinner="Loading historical reviews...")
-def get_reviews():
-    return load_deployment_data()
-
 
 try:
 
-    reviews = get_reviews()
+    reviews = get_active_dataset()
 
 except Exception:
 
     st.error(
-        "Unable to load historical review data. "
-        "Please check the deployment data configuration."
+        "Unable to load the selected review dataset. "
+        "Please check the dataset configuration."
     )
 
     with st.expander("Technical error details"):
@@ -217,7 +217,8 @@ if missing_columns:
 if reviews.empty:
 
     st.warning(
-        "No historical customer reviews are currently available."
+        "No customer reviews are currently available "
+        "in the selected dataset."
     )
 
     st.stop()
@@ -269,7 +270,8 @@ reviews = (
 if reviews.empty:
 
     st.warning(
-        "No reviews with valid review dates are available."
+        "No reviews with valid review dates are available "
+        "in the selected dataset."
     )
 
     st.stop()
@@ -287,7 +289,8 @@ st.markdown(
 st.markdown(
     """
     <div class="section-description">
-        Narrow down the historical reviews using the available filters.
+        Narrow down the reviews in your selected dataset
+        using the available filters.
     </div>
     """,
     unsafe_allow_html=True,
@@ -476,7 +479,7 @@ render_metric_card(
     metric_cols[0],
     "Reviews Found",
     f"{total_filtered:,}",
-    f"Out of {len(reviews):,} historical reviews",
+    f"Out of {len(reviews):,} reviews in the selected dataset",
 )
 
 render_metric_card(
@@ -674,5 +677,6 @@ with export_tab:
 st.markdown("---")
 
 st.caption(
-    "Sauti Insights · Historical Customer Review Explorer"
+    "Sauti Insights · Customer Review Explorer"
 )
+
