@@ -1,14 +1,13 @@
-
 """
-Sauti Insights - Application Home Dashboard
+Sauti Insights - Product Home
+A product-focused landing page for the Kenyan Digital Banking Customer Voice
+Intelligence platform.
 """
 
 from pathlib import Path
 import sys
-import base64
 
 import streamlit as st
-
 
 # ==================================================
 # 1. PROJECT CONFIGURATION
@@ -21,11 +20,6 @@ if str(PROJECT_ROOT) not in sys.path:
 
 LOGO_PATH = PROJECT_ROOT / "app" / "assets" / "streamlitlogo.png"
 
-
-# ==================================================
-# 2. STREAMLIT CONFIGURATION
-# ==================================================
-
 st.set_page_config(
     page_title="Sauti Insights | Home",
     page_icon=str(LOGO_PATH) if LOGO_PATH.exists() else "📊",
@@ -33,137 +27,209 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+from app.utils.data_loader import load_historical_reviews
+from app.utils.ui import apply_app_style, render_sidebar
 
 # ==================================================
-# 3. APPLICATION UTILITIES
-# ==================================================
-
-from app.utils.data_loader import (
-    load_historical_reviews,
-    load_model_metrics,
-)
-
-from app.utils.ui import (
-    apply_app_style,
-    render_sidebar,
-    render_metric_card,
-)
-
-
-# ==================================================
-# 4. GLOBAL STYLING AND NAVIGATION
+# 2. SHARED APPLICATION STYLING
 # ==================================================
 
 apply_app_style()
 render_sidebar()
 
-
-# ==================================================
-# 5. HOME DASHBOARD STYLING
-# ==================================================
-
 st.markdown(
     """
     <style>
-
-    /* Main content spacing */
     .block-container {
         padding-top: 1.5rem;
-        padding-bottom: 2rem;
+        padding-bottom: 2.5rem;
     }
 
-    /* Hero section */
     .home-hero {
-        background: linear-gradient(
-            115deg,
-            #0B2F59 0%,
-            #104B70 65%,
-            #087F91 100%
-        );
-        padding: 30px 34px;
+        background: linear-gradient(115deg, #0B2F59 0%, #104B70 65%, #087F91 100%);
+        padding: 32px 36px;
         border-radius: 18px;
-        margin-bottom: 25px;
-        color: white;
-        position: relative;
-        overflow: hidden;
+        margin-bottom: 26px;
+        color: #FFFFFF;
     }
 
     .hero-eyebrow {
         color: #5DE0C0;
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 1.4px;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1.5px;
         margin-bottom: 12px;
     }
 
     .hero-title {
         color: #FFFFFF;
-        font-size: 34px;
-        font-weight: 750;
+        font-size: 36px;
         line-height: 1.2;
+        font-weight: 750;
         margin: 0 0 12px 0;
     }
 
     .hero-description {
         color: #DCEAF5;
         font-size: 15px;
-        line-height: 1.7;
-        max-width: 720px;
+        line-height: 1.75;
+        max-width: 780px;
         margin: 0;
     }
 
     .hero-tagline {
         color: #8DEBD4;
         font-size: 13px;
-        font-weight: 600;
-        margin-top: 17px;
+        font-weight: 650;
+        margin-top: 18px;
     }
 
-    /* Dashboard section headings */
+    .section-kicker {
+        color: #078779;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+
     .section-heading {
         color: #0B2F59;
-        font-size: 20px;
-        font-weight: 700;
-        margin-top: 8px;
-        margin-bottom: 3px;
+        font-size: 21px;
+        font-weight: 750;
+        margin: 0 0 5px 0;
     }
 
     .section-description {
         color: #718096;
         font-size: 13px;
-        margin-bottom: 15px;
+        line-height: 1.65;
+        margin-bottom: 17px;
     }
 
-    /* Tabs */
-    .stTabs [data-baseweb="tab-list"] {
-        gap: 10px;
-        border-bottom: 1px solid #E5EAF0;
-    }
-
-    .stTabs [data-baseweb="tab"] {
-        height: 45px;
-        padding: 0 18px;
-        font-weight: 600;
-        color: #52657A;
-    }
-
-    .stTabs [aria-selected="true"] {
-        color: #087F91 !important;
-    }
-
-    .stTabs [data-baseweb="tab-highlight"] {
-        background-color: #08B99C;
-    }
-
-    /* Content surfaces */
-    .home-surface {
+    .capability-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
         background: #FFFFFF;
-        border: 1px solid #E6ECF2;
-        border-radius: 13px;
-        padding: 18px;
+        border: 1px solid #E5EAF0;
+        border-radius: 12px;
+        padding: 13px 16px;
+        margin-bottom: 9px;
     }
 
-    /* Footer */
+    .capability-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 38px;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #EAF7F5;
+        color: #087F78;
+        font-size: 18px;
+    }
+
+    .capability-copy {
+        min-width: 0;
+    }
+
+    .capability-title {
+        color: #0B2F59;
+        font-size: 14px;
+        font-weight: 750;
+        margin-bottom: 3px;
+    }
+
+    .capability-description {
+        color: #718096;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .snapshot-card {
+        background: #F3F7FB;
+        border: 1px solid #E5EAF0;
+        border-radius: 13px;
+        padding: 15px 17px;
+        height: 100%;
+    }
+
+    .snapshot-value {
+        color: #0B2F59;
+        font-size: 25px;
+        font-weight: 750;
+        line-height: 1.2;
+    }
+
+    .snapshot-label {
+        color: #718096;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    .workflow-step {
+        background: #FFFFFF;
+        border: 1px solid #E5EAF0;
+        border-radius: 12px;
+        padding: 16px;
+        height: 100%;
+    }
+
+    .workflow-number {
+        color: #078779;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        margin-bottom: 9px;
+    }
+
+    .workflow-title {
+        color: #0B2F59;
+        font-size: 14px;
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    .workflow-description {
+        color: #718096;
+        font-size: 12px;
+        line-height: 1.55;
+    }
+
+    .app-chip {
+        display: inline-block;
+        background: #F3F7FB;
+        border: 1px solid #E5EAF0;
+        color: #35516F;
+        padding: 7px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 650;
+        margin: 3px 5px 3px 0;
+    }
+
+    .closing-panel {
+        background: #EAF5F4;
+        border: 1px solid #D4EAE6;
+        border-radius: 14px;
+        padding: 20px 22px;
+    }
+
+    .closing-title {
+        color: #0B2F59;
+        font-size: 17px;
+        font-weight: 750;
+        margin-bottom: 5px;
+    }
+
+    .closing-description {
+        color: #526B7D;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
     .home-footer {
         border-top: 1px solid #E5EAF0;
         padding-top: 15px;
@@ -172,462 +238,324 @@ st.markdown(
         font-size: 12px;
     }
 
+    div[data-testid="stPageLink"] a {
+        border-radius: 9px;
+    }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-
 # ==================================================
-# 6. LOAD LOGO
+# 3. HERO — PRODUCT INTRODUCTION
 # ==================================================
 
-logo_base64 = None
-
+logo_html = ""
 if LOGO_PATH.exists():
+    import base64
 
     with open(LOGO_PATH, "rb") as logo_file:
+        logo_data = base64.b64encode(logo_file.read()).decode("utf-8")
 
-        logo_base64 = base64.b64encode(
-            logo_file.read()
-        ).decode("utf-8")
+    logo_html = (
+        f'<img src="data:image/png;base64,{logo_data}" '
+        'alt="Sauti Insights logo" '
+        'style="width:58px;height:58px;object-fit:contain;margin-bottom:12px;">'
+    )
 
-
-# ==================================================
-# 7. HERO SECTION
-# ==================================================
-
-hero_logo = ""
-
-if logo_base64:
-
-    hero_logo = f"""
-        <img
-            src="data:image/png;base64,{logo_base64}"
-            alt="Sauti Insights logo"
-            style="
-                width: 65px;
-                height: 65px;
-                object-fit: contain;
-                margin-bottom: 12px;
-            "
-        >
+st.html(
+    f"""
+    <div class="home-hero">
+        {logo_html}
+        <div class="hero-eyebrow">
+            KENYAN DIGITAL BANKING CUSTOMER VOICE INTELLIGENCE
+        </div>
+        <h1 class="hero-title">
+            Hear the customer.<br>
+            Understand the experience.
+        </h1>
+        <p class="hero-description">
+            Sauti Insights turns customer reviews of digital banking
+            applications into structured feedback and meaningful intelligence.
+            Explore customer sentiment, uncover recurring service issues,
+            compare experiences and classify new feedback.
+        </p>
+        <div class="hero-tagline">
+            AI-powered customer voice intelligence
+        </div>
+    </div>
     """
-
-hero_html = f"""
-<div class="home-hero">
-
-    {hero_logo} <h1 class="hero-title">Sauti Insights</h1>
-
-    <div class="hero-eyebrow">
-        KENYAN DIGITAL BANKING CUSTOMER VOICE INTELLIGENCE
-    </div>
-
-    <h1 class="hero-title">
-        Hear the customer.<br>
-        Understand the experience.
-    </h1>
-
-    <p class="hero-description">
-        Discover what customers are saying about digital banking.
-        Identify recurring issues, understand customer experiences
-        and turn feedback into actionable insights.
-    </p>
-
-    <div class="hero-tagline">
-        AI-powered customer voice intelligence
-    </div>
-
-</div>
-"""
-
-st.html(hero_html)
-
+)
 
 # ==================================================
-# 8. LOAD DEPLOYMENT DATA
+# 4. LIVE INTELLIGENCE SNAPSHOT
 # ==================================================
+
+st.markdown(
+    """
+    <div class="section-kicker">THE PLATFORM AT A GLANCE</div>
+    <div class="section-heading">Customer voice, brought into focus</div>
+    <div class="section-description">
+        A lightweight view of the data currently available to explore.
+        Detailed historical analysis is available in the analytics sections.
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+total_reviews = None
+application_names = []
 
 try:
-
     reviews = load_historical_reviews()
-    metrics = load_model_metrics()
 
-    if reviews.empty:
-        st.warning("No historical review data is currently available.")
-        st.stop()
+    if reviews is not None and not reviews.empty:
+        total_reviews = len(reviews)
 
-    required_columns = [
-        "category_source",
-        "app_name",
-    ]
+        if "app_name" in reviews.columns:
+            application_names = sorted(
+                reviews["app_name"]
+                .dropna()
+                .astype(str)
+                .unique()
+                .tolist()
+            )
+except Exception:
+    # Keep the product landing page usable if the dataset is temporarily
+    # unavailable; show an explicit unavailable state in the snapshot.
+    total_reviews = None
+    application_names = []
 
-    missing_columns = [
-        column
-        for column in required_columns
-        if column not in reviews.columns
-    ]
+snapshot_cols = st.columns(3, gap="medium")
 
-    if missing_columns:
+snapshot_values = [
+    (
+        f"{total_reviews:,}" if total_reviews is not None else "—",
+        "Customer reviews available",
+    ),
+    (
+        str(len(application_names)) if application_names else "—",
+        "Banking applications represented",
+    ),
+    (
+        "7",
+        "Supported feedback categories",
+    ),
+]
 
-        raise ValueError(
-            f"Missing required review columns: {missing_columns}"
-        )
-
-
-    # ==================================================
-    # 9. CALCULATE PROJECT STATISTICS
-    # ==================================================
-
-    total_reviews = len(reviews)
-
-    human_count = int(
-        (reviews["category_source"] == "human_annotated").sum()
-    )
-
-    prediction_count = int(
-        (reviews["category_source"] == "model_prediction").sum()
-    )
-
-    app_count = reviews["app_name"].nunique()
-
-    human_percentage = (
-        human_count / total_reviews * 100
-        if total_reviews else 0
-    )
-
-    prediction_percentage = (
-        prediction_count / total_reviews * 100
-        if total_reviews else 0
-    )
-
-
-    # ==================================================
-    # 10. KPI OVERVIEW
-    # ==================================================
-
-    st.markdown(
-        '<div class="section-heading">Project Overview</div>',
-        unsafe_allow_html=True,
-    )
-
-    st.markdown(
-        """
-        <div class="section-description">
-            A snapshot of the customer feedback available on the platform.
+for column, (value, label) in zip(snapshot_cols, snapshot_values):
+    column.markdown(
+        f"""
+        <div class="snapshot-card">
+            <div class="snapshot-value">{value}</div>
+            <div class="snapshot-label">{label}</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    cols = st.columns(4, gap="medium")
-
-    render_metric_card(
-        cols[0],
-        "Historical Reviews",
-        f"{total_reviews:,}",
-        "Total reviews available",
+if total_reviews is None:
+    st.caption(
+        "The dataset snapshot is temporarily unavailable. "
+        "You can still explore the platform's available pages."
     )
-
-    render_metric_card(
-        cols[1],
-        "Human Annotations",
-        f"{human_count:,}",
-        "Human-labelled reviews",
-    )
-
-    render_metric_card(
-        cols[2],
-        "Model Predictions",
-        f"{prediction_count:,}",
-        "Model-labelled reviews",
-    )
-
-    render_metric_card(
-        cols[3],
-        "Banking Applications",
-        str(app_count),
-        "Applications represented",
-    )
-
-
-    # ==================================================
-    # 11. ANALYTICS TABS
-    # ==================================================
-
-    st.markdown(
-        '<div class="section-heading">Explore Your Analytics</div>',
-        unsafe_allow_html=True,
-    )
-
-    st.markdown(
-        """
-        <div class="section-description">
-            Explore the data coverage, banking applications
-            and model evaluation results.
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    overview_tab, applications_tab, model_tab = st.tabs(
-        [
-            "Overview",
-            "Application Coverage",
-            "Model Performance",
-        ]
-    )
-
-
-    # ==================================================
-    # TAB 1: OVERVIEW
-    # ==================================================
-
-    with overview_tab:
-
-        left, right = st.columns(
-            [1.15, 1],
-            gap="large",
-        )
-
-        # ----------------------------------------------
-        # REVIEW DATA COMPOSITION
-        # ----------------------------------------------
-
-        with left:
-
-            st.markdown("#### Review Data Composition")
-
-            st.caption(
-                "Distribution of human annotations and model predictions."
-            )
-
-            composition = {
-                "Review Source": [
-                    "Human Annotations",
-                    "Model Predictions",
-                ],
-                "Reviews": [
-                    human_count,
-                    prediction_count,
-                ],
-            }
-
-            composition_df = (
-                __import__("pandas")
-                .DataFrame(composition)
-                .set_index("Review Source")
-            )
-
-            st.bar_chart(
-                composition_df,
-                color="#08B99C",
-                horizontal=True,
-            )
-
-            st.caption(
-                f"{human_percentage:.1f}% human-annotated · "
-                f"{prediction_percentage:.1f}% model-predicted"
-            )
-
-
-        # ----------------------------------------------
-        # PLATFORM SUMMARY
-        # ----------------------------------------------
-
-        with right:
-
-            st.markdown("#### Platform Summary")
-
-            st.markdown(
-                """
-                Sauti Insights transforms digital banking
-                customer reviews into structured information
-                that helps identify customer experience
-                patterns and recurring service issues.
-                """
-            )
-
-            st.markdown("---")
-
-            st.markdown("**What you can explore**")
-
-            st.markdown(
-                """
-                - Customer sentiment and satisfaction
-                - Recurring banking service issues
-                - Customer feedback trends
-                - Comparative application performance
-                - Classification of new customer reviews
-                """
-            )
-
-
-    # ==================================================
-    # TAB 2: APPLICATION COVERAGE
-    # ==================================================
-
-    with applications_tab:
-
-        st.markdown("#### Banking Application Coverage")
-
-        st.caption(
-            "Explore the distribution of historical reviews "
-            "across the supported banking applications."
-        )
-
-        app_summary = (
-            reviews.groupby("app_name", dropna=False)
-            .size()
-            .rename("Reviews")
-            .reset_index()
-            .sort_values("Reviews", ascending=False)
-        )
-
-        app_summary["Share (%)"] = (
-            app_summary["Reviews"] / total_reviews * 100
-        ).round(1)
-
-        chart_col, summary_col = st.columns(
-            [1.2, 1],
-            gap="large",
-        )
-
-        with chart_col:
-
-            st.markdown("**Review distribution**")
-
-            chart_data = (
-                app_summary
-                .assign(
-                    Application=app_summary["app_name"].fillna(
-                        "Unknown"
-                    )
-                )
-                .set_index("Application")[["Reviews"]]
-            )
-
-            st.bar_chart(
-                chart_data,
-                color="#16B8C8",
-                horizontal=True,
-            )
-
-        with summary_col:
-
-            st.markdown("**Application statistics**")
-
-            st.dataframe(
-                app_summary.rename(
-                    columns={
-                        "app_name": "Application",
-                    }
-                ),
-                use_container_width=True,
-                hide_index=True,
-                column_config={
-                    "Reviews": st.column_config.NumberColumn(
-                        "Reviews",
-                        format="%d",
-                    ),
-                    "Share (%)": st.column_config.NumberColumn(
-                        "Share (%)",
-                        format="%.1f%%",
-                    ),
-                },
-            )
-
-            st.caption(
-                f"{app_count} banking applications represented "
-                f"in {total_reviews:,} historical reviews."
-            )
-
-
-    # ==================================================
-    # TAB 3: MODEL PERFORMANCE
-    # ==================================================
-
-    with model_tab:
-
-        st.markdown("#### Model Evaluation Snapshot")
-
-        st.caption(
-            "Performance indicators from the model's "
-            "frozen evaluation dataset."
-        )
-
-        summary = metrics["summary"]
-
-        macro_f1 = summary["macro_f1"]
-        accuracy = summary["accuracy"]
-
-        metric_col1, metric_col2 = st.columns(2)
-
-        with metric_col1:
-
-            st.metric(
-                label="Macro F1-Score",
-                value=f"{macro_f1:.3f}",
-                help=(
-                    "Macro F1 calculates the F1-score for each "
-                    "class and averages them equally."
-                ),
-            )
-
-        with metric_col2:
-
-            st.metric(
-                label="Accuracy",
-                value=f"{accuracy:.1%}",
-                help=(
-                    "Proportion of correctly classified "
-                    "reviews in the evaluation dataset."
-                ),
-            )
-
-        st.markdown("---")
-
-        st.markdown("**Evaluation context**")
-
-        st.info(
-            """
-            These metrics describe the frozen 308-review
-            test evaluation of the development model.
-
-            They do not represent an independent test of
-            the final model retrained on all 1,500
-            human-labelled reviews.
-            """
-        )
-
-
-    # ==================================================
-    # 12. FOOTER
-    # ==================================================
-
-    st.markdown(
-        """
-        <div class="home-footer">
-            Sauti Insights · Kenyan Digital Banking Customer Voice Intelligence
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
 
 # ==================================================
-# 13. ERROR HANDLING
+# ==================================================
+# 5. PLATFORM CAPABILITIES
 # ==================================================
 
-except Exception as exc:
+st.markdown(
+    """
+    <div class="section-kicker">EXPLORE THE PLATFORM</div>
+    <div class="section-heading">Explore customer intelligence</div>
+    <div class="section-description">
+        Three connected capabilities help turn digital banking feedback
+        into a clearer understanding of customer experience.
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
-    st.error(
-        "Unable to load the dashboard resources. "
-        "Please check the deployment data and configuration."
+capabilities = [
+    (
+        "◉",
+        "Understand customer experiences",
+        "Explore sentiment, ratings, feedback categories and differences across banking applications.",
+    ),
+    (
+        "▤",
+        "Explore customer feedback",
+        "Search, filter and inspect individual reviews to understand the experiences behind the data.",
+    ),
+    (
+        "✳",
+        "Apply machine learning",
+        "Classify new reviews and contribute additional review data for analysis.",
+    ),
+]
+
+for icon, title, description in capabilities:
+    st.markdown(
+        f"""
+        <div class="capability-row">
+            <div class="capability-icon">{icon}</div>
+            <div class="capability-copy">
+                <div class="capability-title">{title}</div>
+                <div class="capability-description">{description}</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
-    with st.expander("Technical error details"):
+# 6. HOW SAUTI INSIGHTS WORKS
+# ==================================================
 
-        st.exception(exc)
+st.markdown("")
+st.markdown(
+    """
+    <div class="section-kicker">THE INTELLIGENCE PROCESS</div>
+    <div class="section-heading">How customer voice becomes intelligence</div>
+    <div class="section-description">
+        The platform supports a workflow that moves from raw feedback
+        to structured customer experience insights.
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
+workflow = [
+    (
+        "01 / COLLECT",
+        "Gather feedback",
+        "Bring customer reviews into the workspace from the available review dataset or through CSV upload.",
+    ),
+    (
+        "02 / PREPARE",
+        "Validate and prepare",
+        "Check review data, standardise the required information and prepare records for analysis.",
+    ),
+    (
+        "03 / UNDERSTAND",
+        "Analyse experiences",
+        "Explore sentiment, ratings, recurring categories and differences across banking applications.",
+    ),
+    (
+        "04 / CLASSIFY",
+        "Structure feedback",
+        "Apply the trained classifier to identify the category most closely associated with a review.",
+    ),
+    (
+        "05 / DISCOVER",
+        "Explore insights",
+        "Use the dashboards to investigate patterns and better understand customer experience.",
+    ),
+]
 
+workflow_columns = st.columns(5, gap="small")
+
+for column, (number, title, description) in zip(workflow_columns, workflow):
+    with column:
+        st.markdown(
+            f"""
+            <div class="workflow-step">
+                <div class="workflow-number">{number}</div>
+                <div class="workflow-title">{title}</div>
+                <div class="workflow-description">{description}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+# ==================================================
+# 7. DATA COVERAGE
+# ==================================================
+
+st.markdown("")
+st.markdown(
+    """
+    <div class="section-kicker">DATA COVERAGE</div>
+    <div class="section-heading">Digital banking applications in focus</div>
+    <div class="section-description">
+        The current workspace brings together customer feedback from
+        the banking applications represented in the available dataset.
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+if application_names:
+    import html
+
+    chips_html = "".join(
+        f'<span class="app-chip">{html.escape(name)}</span>'
+        for name in application_names
+    )
+    st.markdown(chips_html, unsafe_allow_html=True)
+else:
+    st.info(
+        "Application coverage will appear here when review data is available."
+    )
+
+# ==================================================
+# 8. MODEL TRANSPARENCY AND NEXT STEPS
+# ==================================================
+
+st.markdown("")
+st.markdown(
+    """
+    <div class="closing-panel">
+        <div class="closing-title">Built on machine learning. Grounded in customer feedback.</div>
+        <div class="closing-description">
+            Automated classification helps organise large volumes of feedback,
+            but model predictions are not a substitute for human judgement.
+            Explore the Model Information page for the classifier architecture,
+            evaluation evidence, supported categories and known limitations.
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.markdown("")
+st.markdown("#### Continue exploring")
+
+nav_cols = st.columns(3, gap="medium")
+
+with nav_cols[0]:
+    st.page_link(
+        "pages/1_Review_Explorer.py",
+        label="Explore customer reviews",
+        icon=":material/rate_review:",
+        help="Search and inspect individual customer reviews.",
+    )
+
+with nav_cols[1]:
+    st.page_link(
+        "pages/2_Sentiment_Dashboard.py",
+        label="Explore sentiment",
+        icon=":material/insights:",
+        help="Understand customer sentiment and rating patterns.",
+    )
+
+with nav_cols[2]:
+    st.page_link(
+        "pages/7_Model_Information.py",
+        label="Understand the model",
+        icon=":material/psychology:",
+        help="Read about the classifier and its evaluation.",
+    )
+
+# ==================================================
+# 9. FOOTER
+# ==================================================
+
+st.markdown(
+    """
+    <div class="home-footer">
+        Sauti Insights · Kenyan Digital Banking Customer Voice Intelligence
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
