@@ -155,10 +155,10 @@ Interactive visualisations of customer satisfaction, issue breakdowns, and ratin
 ├── notebooks/            CRISP-DM Jupyter notebooks (01–10)
 ├── presentation/         Project slides and figures
 ├── reports/              Annotation QA metrics and experiment result tables
-├── scripts/              Standalone runnable experiment scripts
+├── scripts/              Standalone runnable scripts (experiments, Tableau export, word clouds)
 ├── src/
 │   ├── config.py         Centralised paths, categories, and constants
-│   ├── analysis/         EDA helper modules
+│   ├── analysis/         EDA modules: prep, tables, plots, term analysis, Tableau exports
 │   ├── evaluation/       Model evaluation metrics
 │   ├── features/         Emoji feature engineering (emoji.py)
 │   ├── modelling/        Baselines, pipelines, embeddings, group-aware splits
@@ -177,7 +177,7 @@ Interactive visualisations of customer satisfaction, issue breakdowns, and ratin
 | `02_kba_data_extraction` | Business Understanding | Extract benchmarks from KBA customer satisfaction survey |
 | `03_data_understanding` | Data Understanding | Profile raw dataset distributions and missingness |
 | `04_data_preparation` | Data Preparation | Clean, standardise, and anonymise reviews |
-| `05_exploratory_analysis` | Data Understanding | EDA questions 1–3 and Tableau exports |
+| `05_exploratory_analysis` | Data Understanding | EDA questions 1–3 and word clouds. Calls `src/analysis`; see `documentation/eda_workflow.md` |
 | `06_manual_annotation` | Data Preparation | Stratified sampling and annotation workbook setup |
 | `07_emoji_representation_experiments` | Modelling | Compare emoji retention, text conversion, and features |
 | `08_annotation_quality_assessment` | Data Preparation | Inter-annotator agreement and Cohen's kappa |
@@ -217,6 +217,10 @@ Interactive visualisations of customer satisfaction, issue breakdowns, and ratin
 
    # Run emoji representation experiments
    python scripts/run_emoji_experiment.py
+
+   # Regenerate the Tableau CSVs and the word-cloud images from the EDA
+   python -m scripts.export_tableau
+   python -m scripts.generate_wordclouds
    ```
 4. **Verify your environment with the unit test suite:**
    ```bash
