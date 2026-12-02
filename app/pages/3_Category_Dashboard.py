@@ -21,8 +21,13 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.deployment.data import load_deployment_data
+from src.deployment.dataset_manager import (
+    get_active_dataset,
+    render_dataset_selector,
+)
+
 from src.deployment.schema import CATEGORIES
+
 from app.utils.ui import (
     apply_app_style,
     render_sidebar,
@@ -45,6 +50,7 @@ st.set_page_config(
 
 apply_app_style()
 render_sidebar()
+render_dataset_selector()
 
 # ============================================================
 # 3. PAGE STYLING
@@ -139,23 +145,7 @@ st.markdown(
 # 3. DATA LOADING
 # ============================================================
 
-@st.cache_data(show_spinner="Loading category data...")
-def get_historical_category_data():
-    """Load the historical deployment dataset."""
-    return load_deployment_data()
 
-
-def get_active_category_data():
-    """
-    Return the active dataset when available.
-    Otherwise, use historical deployment data.
-    """
-    active_data = st.session_state.get("active_dataset")
-
-    if isinstance(active_data, pd.DataFrame):
-        return active_data.copy()
-
-    return get_historical_category_data().copy()
 
 
 EXPECTED_COLUMNS = [
@@ -224,14 +214,43 @@ def prepare_category_data(data):
     return data
 
 
+# Load and prepare the currently selected dataset.
 try:
     reviews = prepare_category_data(
-        get_active_category_data()
+        get_active_dataset()
     )
 
 except Exception as exc:
-    st.error("Unable to load or prepare category data.")
-    st.exception(exc)
+    st.error(
+        "Unable to load or prepare the selected category dataset."
+    )
+
+    with st.expander("Technical error details"):
+        st.exception(exc)
+
+    st.stop()
+
+# Identify the currently selected dataset.
+selected_mode = st.session_state.get(
+    "dataset_mode",
+    "Historical Reviews",
+)
+
+# Handle an empty dataset.
+if reviews.empty:
+
+    if selected_mode == "New Uploaded Reviews":
+        st.info(
+            "There are no published reviews available yet. "
+            "Upload, process and publish a CSV file through "
+            "the CSV Upload page."
+        )
+
+    else:
+        st.warning(
+            "No historical category records are currently available."
+        )
+
     st.stop()
 
 

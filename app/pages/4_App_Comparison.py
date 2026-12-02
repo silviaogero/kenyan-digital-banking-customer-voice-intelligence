@@ -19,7 +19,12 @@ from app.utils.ui import (
     render_sidebar,
     render_metric_card,
 )
-from src.deployment.data import load_deployment_data
+
+from src.deployment.dataset_manager import (
+    get_active_dataset,
+    render_dataset_selector,
+)
+
 from src.deployment.schema import CATEGORIES
 
 
@@ -59,7 +64,7 @@ st.set_page_config(
 
 apply_app_style()
 render_sidebar()
-
+render_dataset_selector()
 
 
 # ============================================================
@@ -155,23 +160,6 @@ st.markdown(
 # ============================================================
 # 3. DATA LOADING AND PREPARATION
 # ============================================================
-
-@st.cache_data(show_spinner="Loading application data...")
-def get_historical_data():
-    """Load the historical deployment dataset."""
-    return load_deployment_data()
-
-
-def get_active_dataset():
-    """Use an uploaded dataset when available, otherwise historical data."""
-    active_data = st.session_state.get("active_dataset")
-
-    if isinstance(active_data, pd.DataFrame):
-        return active_data.copy()
-
-    return get_historical_data().copy()
-
-
 def prepare_comparison_data(data):
     """Validate and standardize the fields used by this dashboard."""
 
@@ -231,14 +219,21 @@ def prepare_comparison_data(data):
 
 
 def load_comparison_data():
-    """Load and prepare the active dataset with user-friendly errors."""
+    """Load and prepare the currently selected dataset."""
 
     try:
-        return prepare_comparison_data(get_active_dataset())
+        data = prepare_comparison_data(get_active_dataset())
+
+        return data
 
     except Exception as exc:
-        st.error("Unable to load application comparison data.")
-        st.exception(exc)
+        st.error(
+            "Unable to load the selected application comparison dataset."
+        )
+
+        with st.expander("Technical error details"):
+            st.exception(exc)
+
         st.stop()
 
 
@@ -1343,6 +1338,29 @@ def render_footer():
 def main():
 
     reviews = load_comparison_data()
+
+    # Identify the currently selected dataset.
+    selected_mode = st.session_state.get(
+        "dataset_mode",
+        "Historical Reviews",
+    )
+
+    # Handle an empty dataset.
+    if reviews.empty:
+
+        if selected_mode == "New Uploaded Reviews":
+            st.info(
+                "There are no published reviews available yet. "
+                "Upload, process and publish a CSV file through "
+                "the CSV Upload page."
+            )
+
+        else:
+            st.warning(
+                "No historical application comparison records are available."
+            )
+
+        st.stop()
 
     # Standard page header
     render_page_header()
