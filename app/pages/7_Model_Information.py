@@ -18,13 +18,16 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from app.utils.ui import apply_app_style, render_sidebar
 
-PAGE_TITLE = "Model Information | Sauti Insights"
+PAGE_TITLE = "Sauti Insights | Model Information"
 METRICS_PATH = PROJECT_ROOT / "data" / "deployment" / "model_metrics.json"
+LOGO_PATH = PROJECT_ROOT / "app" / "assets" / "streamlitlogo.png"
+
 
 st.set_page_config(
     page_title=PAGE_TITLE,
-    page_icon="🧠",
+    page_icon=str(LOGO_PATH) if LOGO_PATH.exists() else "📊",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
 apply_app_style()
