@@ -1,0 +1,47 @@
+{
+  "project": "Sauti Insights - Kenyan Digital Banking Customer Voice Intelligence",
+  "collected_on": "2026-11-13",
+  "source": "Google Play, lang=en, country=ke, newest first, reviews from 2025-01-01 requested",
+  "note": "Masked review file. Reviewer names and profile images are not included.",
+  "shared_snapshot": {
+    "file": "data/snapshot/reviews_snapshot_2026-11-13.csv.gz",
+    "file_sha256": "e042e2274684c38ba9810173849b6a88aabd10ba63742aafb3ea6780ac06d5c4",
+    "rows": 16693,
+    "columns": [
+      "reviewId",
+      "content",
+      "content_emoji_text",
+      "score",
+      "thumbsUpCount",
+      "at",
+      "replyContent",
+      "repliedAt",
+      "appVersion",
+      "app_name",
+      "review_length"
+    ],
+    "reviews_per_app": {
+      "Equity Mobile": 10600,
+      "KCB Mobile": 5493,
+      "MCo-opCash": 600
+    },
+    "first_review": "2024-11-01 21:08:51",
+    "last_review": "2026-11-12 14:38:33",
+    "content_fingerprint_sha256": "ff69f42feab89ca102007a0c3a90f9372671c6dfa3f97086b9659d9fd07803f6"
+  },
+  "private_raw": {
+    "file": "data/raw/kenyan_banking_reviews_3banks_raw.csv",
+    "file_sha256": "6b89cb9c0d9545638cc22a3963754335564f06a95e206ea3c7acf66548be3064",
+    "rows": 16693,
+    "content_fingerprint_sha256": "8f27f903d84009bdb720382f1f150e2f80c6b4997f9224b8f303a09f76d6df2e"
+  },
+  "optional_files": {
+    "data/labelled/kenyan_banking_reviews_annotation_reconciled.xlsx": {
+      "file_sha256": "dec77392505f3cca78b3d05ceda1e698ec044580de70841df23b20ced44ec0ae"
+    },
+    "data/labelled/test_review_ids.csv": {
+      "file_sha256": "9587c546c61764aae198194cb83f60e1863647398eff6e7366805018f9dbd876"
+    }
+  },
+  "created_at": "2026-12-03T09:13:56Z"
+}
