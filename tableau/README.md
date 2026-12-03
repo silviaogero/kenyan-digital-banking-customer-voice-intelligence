@@ -8,7 +8,7 @@ The dashboards provide insights into customer satisfaction trends, recurring com
 
 The visualizations are designed to communicate key findings, identify recurring customer experience challenges, and support data-driven recommendations
 
-**[Explore the Interactive Dashboards on Tableau Public](https://public.tableau.com/app/profile/kevin.ngunjiri/viz/KenyanDigitalBankingCustomerVoiceIntelligence/DB1-CustomerSatisfactionAnalysis)**
+**[Explore the Interactive Dashboards on Tableau Public](https://public.tableau.com/app/profile/kevin.ngunjiri/viz/kenya_digital_banking_customer_reviews/DB1-CustomerSatisfactionAnalysis)**
 
 The dashboards cover:
 
