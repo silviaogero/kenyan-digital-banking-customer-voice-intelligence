@@ -8,4 +8,4 @@ ipykernel==6.28.0
 # Notebook widgets (progress bars in Jupyter)
 ipywidgets==8.1.5
 
-nbconvert, >=7.0
+nbconvert>=7.0

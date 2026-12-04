@@ -142,7 +142,7 @@ def build_steps() -> List[Step]:
         S("kba_dataset", "business", "Build the KBA survey tables and data dictionary", "script",
           "scripts.build_kba_dataset", writes="data/processed/kba_*.csv", estimate="seconds"),
         S("kba_notebook", "business", "Notebook 02: KBA survey extraction and benchmarks", "notebook",
-          "02_kba_data_extraction.ipynb", needs=["data/raw/kba_narrative_data.csv"], estimate="1 min"),
+          "02_kba_data_extraction.ipynb", needs=["data/processed/kba_narrative_data.csv"], estimate="1 min"),
         # ----------------------------------------------------------- collection
         S("scrape_notebook", "collection", "Notebook 03: scrape Google Play (live, changes every day)", "notebook",
           "03_data_collection_google_play_scraper.ipynb", optional=True, modules=["google_play_scraper"],
