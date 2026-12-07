@@ -269,3 +269,29 @@ def test_common_window_helpers():
     assert kept["review_date"].max() <= pd.Timestamp("2025-09-30")
     assert set(kept["app_name"]) == {"A", "B"}
     assert len(data) == 6  # the input is not changed
+
+
+def test_upload_accepts_a_raw_google_play_export():
+    raw = pd.DataFrame({
+        "reviewId": ["r1", "r2"],
+        "userName": ["Jane Doe", "John Doe"],
+        "content": ["Login keeps failing", "Great app"],
+        "score": [1, 5],
+        "at": ["2026-11-12 14:38:32", "2026-11-12 14:13:29"],
+        "app_name": ["Equity Mobile", "KCB Mobile"],
+    })
+    accepted, rejected = validate_upload(raw)
+    assert rejected.empty
+    assert list(accepted.columns) == REVIEW_COLUMNS
+    assert list(accepted["rating"]) == [1, 5] and list(accepted["review_date"]) == ["2026-11-12"] * 2
+    renamed = {m["from"]: m["to"] for m in accepted.attrs["column_mapping"]}
+    assert renamed == {"content": "review_text", "score": "rating", "at": "review_date", "reviewid": "review_id"}
+
+
+def test_upload_without_an_app_column_uses_the_chosen_app():
+    raw = pd.DataFrame({"content": ["slow app"], "score": [2]})
+    with pytest.raises(ValueError):
+        validate_upload(raw)
+    accepted, rejected = validate_upload(raw, default_app="KCB Mobile")
+    assert rejected.empty and list(accepted["app_name"]) == ["KCB Mobile"]
+

@@ -18,7 +18,6 @@ def category_bar_chart(data, category_column="category", title="Reviews by categ
         orientation="h",
         title=title,
         text="Reviews",
-        template="plotly_white",
     )
 
 
@@ -36,5 +35,4 @@ def app_bar_chart(data, app_column="app_name", title="Reviews by application"):
         y="Reviews",
         title=title,
         text="Reviews",
-        template="plotly_white",
     )

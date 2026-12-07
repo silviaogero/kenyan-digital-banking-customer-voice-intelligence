@@ -40,52 +40,96 @@ render_sidebar()
 st.markdown(
     """
     <style>
+    /* ==========================================
+       HOME PAGE THEME-AWARE STYLING
+       Keep the branded hero readable in both themes.
+    ========================================== */
+
+    :root {
+        --home-text: #334155;
+        --home-muted: #718096;
+        --home-heading: #0B2F59;
+        --home-border: #E5EAF0;
+        --home-card: #FFFFFF;
+        --home-card-soft: #F3F7FB;
+        --home-icon-bg: #EAF7F5;
+        --home-icon: #087F78;
+        --home-chip-bg: #F3F7FB;
+        --home-chip-text: #35516F;
+        --home-closing-bg: #EAF5F4;
+        --home-closing-border: #D4EAE6;
+        --home-closing-text: #526B7D;
+        --home-kicker: #078779;
+    }
+
+    html[data-theme="dark"],
+    [data-theme="dark"] {
+        --home-text: #E5EDF5;
+        --home-muted: #B8C5D2;
+        --home-heading: #EAF2FA;
+        --home-border: #3A4A59;
+        --home-card: #202D39;
+        --home-card-soft: #1A2732;
+        --home-icon-bg: #173D3A;
+        --home-icon: #72E2C8;
+        --home-chip-bg: #263644;
+        --home-chip-text: #DCE8F2;
+        --home-closing-bg: #183632;
+        --home-closing-border: #2D6258;
+        --home-closing-text: #D0E5DF;
+        --home-kicker: #55D6BD;
+    }
+
     .block-container {
         padding-top: 1.5rem;
         padding-bottom: 2.5rem;
     }
 
+    /* HERO: fixed light text intentionally contrasts with its dark gradient.
+       !important prevents broad global heading/paragraph rules overriding it. */
     .home-hero {
         background: linear-gradient(115deg, #0B2F59 0%, #104B70 65%, #087F91 100%);
         padding: 32px 36px;
         border-radius: 18px;
         margin-bottom: 26px;
-        color: #FFFFFF;
+        color: #FFFFFF !important;
     }
 
-    .hero-eyebrow {
-        color: #5DE0C0;
+    .home-hero .hero-eyebrow {
+        color: #75E8CC !important;
         font-size: 11px;
         font-weight: 750;
         letter-spacing: 1.5px;
         margin-bottom: 12px;
     }
 
-    .hero-title {
-        color: #FFFFFF;
+    .home-hero .hero-title,
+    .home-hero h1.hero-title {
+        color: #FFFFFF !important;
         font-size: 36px;
         line-height: 1.2;
         font-weight: 750;
         margin: 0 0 12px 0;
     }
 
-    .hero-description {
-        color: #DCEAF5;
+    .home-hero .hero-description {
+        color: #E5F0F8 !important;
         font-size: 15px;
         line-height: 1.75;
         max-width: 780px;
         margin: 0;
     }
 
-    .hero-tagline {
-        color: #8DEBD4;
+    .home-hero .hero-tagline {
+        color: #9AF0DC !important;
         font-size: 13px;
         font-weight: 650;
         margin-top: 18px;
     }
 
+    /* Section headings and supporting copy */
     .section-kicker {
-        color: #078779;
+        color: var(--home-kicker) !important;
         font-size: 10px;
         font-weight: 750;
         letter-spacing: 1.3px;
@@ -94,25 +138,26 @@ st.markdown(
     }
 
     .section-heading {
-        color: #0B2F59;
+        color: var(--home-heading) !important;
         font-size: 21px;
         font-weight: 750;
         margin: 0 0 5px 0;
     }
 
     .section-description {
-        color: #718096;
+        color: var(--home-muted) !important;
         font-size: 13px;
         line-height: 1.65;
         margin-bottom: 17px;
     }
 
+    /* Capability rows */
     .capability-row {
         display: flex;
         align-items: center;
         gap: 14px;
-        background: #FFFFFF;
-        border: 1px solid #E5EAF0;
+        background: var(--home-card);
+        border: 1px solid var(--home-border);
         border-radius: 12px;
         padding: 13px 16px;
         margin-bottom: 9px;
@@ -126,59 +171,59 @@ st.markdown(
         width: 38px;
         height: 38px;
         border-radius: 10px;
-        background: #EAF7F5;
-        color: #087F78;
+        background: var(--home-icon-bg);
+        color: var(--home-icon);
         font-size: 18px;
     }
 
-    .capability-copy {
-        min-width: 0;
-    }
+    .capability-copy { min-width: 0; }
 
     .capability-title {
-        color: #0B2F59;
+        color: var(--home-heading) !important;
         font-size: 14px;
         font-weight: 750;
         margin-bottom: 3px;
     }
 
     .capability-description {
-        color: #718096;
+        color: var(--home-muted) !important;
         font-size: 12px;
         line-height: 1.5;
     }
 
+    /* Snapshot KPI cards */
     .snapshot-card {
-        background: #F3F7FB;
-        border: 1px solid #E5EAF0;
+        background: var(--home-card-soft);
+        border: 1px solid var(--home-border);
         border-radius: 13px;
         padding: 15px 17px;
         height: 100%;
     }
 
     .snapshot-value {
-        color: #0B2F59;
+        color: var(--home-heading) !important;
         font-size: 25px;
         font-weight: 750;
         line-height: 1.2;
     }
 
     .snapshot-label {
-        color: #718096;
+        color: var(--home-muted) !important;
         font-size: 11px;
         margin-top: 5px;
     }
 
+    /* Workflow cards */
     .workflow-step {
-        background: #FFFFFF;
-        border: 1px solid #E5EAF0;
+        background: var(--home-card);
+        border: 1px solid var(--home-border);
         border-radius: 12px;
         padding: 16px;
         height: 100%;
     }
 
     .workflow-number {
-        color: #078779;
+        color: var(--home-kicker) !important;
         font-size: 11px;
         font-weight: 800;
         letter-spacing: 1px;
@@ -186,23 +231,24 @@ st.markdown(
     }
 
     .workflow-title {
-        color: #0B2F59;
+        color: var(--home-heading) !important;
         font-size: 14px;
         font-weight: 750;
         margin-bottom: 6px;
     }
 
     .workflow-description {
-        color: #718096;
+        color: var(--home-muted) !important;
         font-size: 12px;
         line-height: 1.55;
     }
 
+    /* App chips */
     .app-chip {
         display: inline-block;
-        background: #F3F7FB;
-        border: 1px solid #E5EAF0;
-        color: #35516F;
+        background: var(--home-chip-bg);
+        border: 1px solid var(--home-border);
+        color: var(--home-chip-text) !important;
         padding: 7px 11px;
         border-radius: 20px;
         font-size: 12px;
@@ -210,41 +256,57 @@ st.markdown(
         margin: 3px 5px 3px 0;
     }
 
+    /* Closing information panel */
     .closing-panel {
-        background: #EAF5F4;
-        border: 1px solid #D4EAE6;
+        background: var(--home-closing-bg);
+        border: 1px solid var(--home-closing-border);
         border-radius: 14px;
         padding: 20px 22px;
     }
 
     .closing-title {
-        color: #0B2F59;
+        color: var(--home-heading) !important;
         font-size: 17px;
         font-weight: 750;
         margin-bottom: 5px;
     }
 
     .closing-description {
-        color: #526B7D;
+        color: var(--home-closing-text) !important;
         font-size: 13px;
         line-height: 1.6;
     }
 
     .home-footer {
-        border-top: 1px solid #E5EAF0;
+        border-top: 1px solid var(--home-border);
         padding-top: 15px;
         margin-top: 30px;
-        color: #8492A6;
+        color: var(--home-muted) !important;
         font-size: 12px;
     }
 
     div[data-testid="stPageLink"] a {
         border-radius: 9px;
     }
+
+    @media (max-width: 768px) {
+        .home-hero {
+            padding: 25px 22px;
+        }
+
+        .home-hero .hero-title,
+        .home-hero h1.hero-title {
+            font-size: 29px;
+        }
+    }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
+# Re-apply shared theme styles after page-specific CSS so active theme wins.
+apply_app_style()  # Re-apply theme after local page styles
+
 
 # ==================================================
 # 3. HERO — PRODUCT INTRODUCTION

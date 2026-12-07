@@ -1,0 +1,37 @@
+[theme]
+font = "sans serif"
+headingFont = "sans serif"
+showWidgetBorder = true
+showSidebarBorder = true
+
+[theme.light]
+primaryColor = "#087F78"
+backgroundColor = "#F3F7FB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#24364B"
+borderColor = "#DCE5ED"
+linkColor = "#087F78"
+
+[theme.light.sidebar]
+primaryColor = "#087F78"
+backgroundColor = "#F7F9FC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#24364B"
+borderColor = "#DCE5ED"
+linkColor = "#087F78"
+
+[theme.dark]
+primaryColor = "#35CFAE"
+backgroundColor = "#0E1722"
+secondaryBackgroundColor = "#172432"
+textColor = "#E8EFF6"
+borderColor = "#344657"
+linkColor = "#65DCC0"
+
+[theme.dark.sidebar]
+primaryColor = "#35CFAE"
+backgroundColor = "#111C28"
+secondaryBackgroundColor = "#172432"
+textColor = "#E8EFF6"
+borderColor = "#344657"
+linkColor = "#65DCC0"

@@ -140,6 +140,10 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# Re-apply shared theme styles after page-specific CSS so active theme wins.
+apply_app_style()  # Re-apply theme after local page styles
+
+
 
 # ============================================================
 # 3. LOAD RECORDED EVALUATION DATA
