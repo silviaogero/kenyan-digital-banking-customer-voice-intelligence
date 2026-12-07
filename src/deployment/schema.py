@@ -38,6 +38,16 @@ LABEL_COLUMNS = ["review_id", "category", "label_source"]
 UPLOAD_REQUIRED_COLUMNS = ["review_text", "app_name"]
 UPLOAD_OPTIONAL_COLUMNS = ["review_id", "rating", "review_date"]
 
+# Other names a column may have in a raw export (for example a Google Play scrape), all lower case.
+# The first name found for each standard column is used; the file is never edited on disk.
+UPLOAD_COLUMN_ALIASES = {
+    "review_text": ["content", "review", "text", "comment", "review text"],
+    "app_name": ["appid", "app", "application", "bank"],
+    "rating": ["score", "stars"],
+    "review_date": ["at", "date", "review date", "timestamp"],
+    "review_id": ["reviewid", "id"],
+}
+
 MAX_REVIEW_CHARS = 2000
 
 
@@ -167,14 +177,43 @@ def validate_new_review(review_text, app_name, rating=None, review_date=None, re
     }, []
 
 
-def validate_upload(upload: pd.DataFrame):
+def map_upload_columns(frame: pd.DataFrame):
+    """Rename raw-export columns (content, score, at, appId ...) to the standard names.
+
+    Returns ``(frame, mapping)`` where ``mapping`` lists ``{"from": ..., "to": ...}`` for
+    each column that was renamed. A standard column already present is never replaced, and
+    columns that are not needed (user names, photos, replies ...) are left out of the result.
+    """
+    frame = frame.copy()
+    frame.columns = [str(column).strip().lower() for column in frame.columns]
+    mapping = []
+    for target, options in UPLOAD_COLUMN_ALIASES.items():
+        if target in frame.columns:
+            continue
+        found = next((name for name in options if name in frame.columns), None)
+        if found is not None:
+            frame = frame.rename(columns={found: target})
+            mapping.append({"from": found, "to": target})
+    wanted = [column for column in [*UPLOAD_REQUIRED_COLUMNS, *UPLOAD_OPTIONAL_COLUMNS]
+              if column in frame.columns]
+    return frame[wanted], mapping
+
+
+def validate_upload(upload: pd.DataFrame, default_app: str | None = None):
     """Check a CSV upload. Returns ``(accepted, rejected)`` as DataFrames.
+
+    Raw exports are accepted: columns such as ``content``, ``score``, ``at`` and ``appId``
+    are renamed to the standard names first (``accepted.attrs["column_mapping"]`` lists what
+    was renamed) and extra columns such as user names are dropped. If the file has no app
+    column, ``default_app`` supplies the app for every row.
 
     ``accepted`` has the five standard columns. ``rejected`` lists the row number, the
     original text and app, and why the row was refused.
     """
-    frame = upload.copy()
-    frame.columns = [str(column).strip().lower() for column in frame.columns]
+    frame, mapping = map_upload_columns(upload)
+    if "app_name" not in frame.columns and default_app is not None:
+        frame["app_name"] = default_app
+        mapping.append({"from": "(chosen in the app)", "to": "app_name"})
 
     missing = [column for column in UPLOAD_REQUIRED_COLUMNS if column not in frame.columns]
     if missing:
@@ -210,6 +249,7 @@ def validate_upload(upload: pd.DataFrame):
             "error": "duplicate review_id in the upload",
         })
     accepted_frame = accepted_frame[~repeated][REVIEW_COLUMNS].reset_index(drop=True)
+    accepted_frame.attrs["column_mapping"] = mapping
 
     rejected_frame = pd.DataFrame(rejected, columns=["row", "review_text", "app_name", "error"])
     return accepted_frame, rejected_frame.sort_values("row").reset_index(drop=True)

@@ -31,6 +31,7 @@ from src.deployment.inference import (
 )
 
 from src.deployment.schema import (
+    APP_NAMES,
     UPLOAD_REQUIRED_COLUMNS,
     UPLOAD_OPTIONAL_COLUMNS,
     validate_upload,
@@ -118,10 +119,21 @@ st.markdown(
         line-height: 1.6;
         margin-bottom: 14px;
     }
+    .upload-subheading {
+        color: #0B2F59;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.3;
+        margin: 0 0 12px 0;
+    }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
+# Re-apply shared theme styles after page-specific CSS so active theme wins.
+apply_app_style()  # Re-apply theme after local page styles
+
 
 
 
@@ -153,7 +165,7 @@ st.html(
 # 5. EXPLAIN THE WORKFLOW BEFORE THE USER STARTS
 # ============================================================
 
-st.markdown("**How the upload process works**")
+st.markdown("### How the upload process works")
 st.caption(
     "Your file moves through five steps. Each step prepares the reviews "
     "for the next one, and nothing is added to the dashboards until you publish."
@@ -184,19 +196,19 @@ st.html(
         border-radius: 50%;
         background: #DDF7F1;
         color: #087D68;
-        font-size: 12px;
+        font-size: 14px;
         font-weight: 800;
         margin-bottom: 9px;
     }
     .workflow-title {
         color: #0B2F59;
-        font-size: 13px;
+        font-size: 16px;
         font-weight: 750;
         margin-bottom: 5px;
     }
     .workflow-copy {
         color: #64748B;
-        font-size: 11px;
+        font-size: 13px;
         line-height: 1.5;
     }
     .workflow-note {
@@ -205,7 +217,7 @@ st.html(
         border-radius: 7px;
         padding: 10px 13px;
         color: #245B58;
-        font-size: 12px;
+        font-size: 14px;
         line-height: 1.5;
         margin: 10px 0 20px 0;
     }
@@ -257,20 +269,60 @@ st.html(
 # 6. TAB-BASED UPLOAD WORKFLOW
 # ============================================================
 
-upload_tab, validation_tab, classification_tab, sentiment_tab, publish_tab = st.tabs([
+WORKFLOW_STEPS = [
     "1. Upload CSV",
     "2. Validate Data",
     "3. Classify Reviews",
     "4. Analyse Sentiment",
     "5. Publish to Dashboards",
-])
+]
+
+if "upload_workflow_step" not in st.session_state:
+    st.session_state["upload_workflow_step"] = WORKFLOW_STEPS[0]
+
+# Keep workflow state separate from Streamlit widget keys.
+active_step = st.session_state["upload_workflow_step"]
+active_index = WORKFLOW_STEPS.index(active_step)
+st.caption(f"Step {active_index + 1} of {len(WORKFLOW_STEPS)}")
+st.progress((active_index + 1) / len(WORKFLOW_STEPS))
+
+def render_step_navigation(current_step, can_continue=True):
+    """Show Back and Next controls without mutating a widget-owned state key."""
+    current_index = WORKFLOW_STEPS.index(current_step)
+    back_col, next_col = st.columns(2)
+
+    with back_col:
+        if current_index > 0:
+            if st.button(
+                "← Back",
+                use_container_width=True,
+                key=f"back_step_{current_index}",
+            ):
+                st.session_state["upload_workflow_step"] = WORKFLOW_STEPS[current_index - 1]
+                st.rerun()
+
+    with next_col:
+        if current_index < len(WORKFLOW_STEPS) - 1:
+            if st.button(
+                "Next →",
+                type="primary",
+                use_container_width=True,
+                key=f"next_step_{current_index}",
+                disabled=not can_continue,
+            ):
+                st.session_state["upload_workflow_step"] = WORKFLOW_STEPS[current_index + 1]
+                st.rerun()
+
 
 
 # ============================================================
 # TAB 1: UPLOAD CSV
 # ============================================================
 
-with upload_tab:
+if active_step == "1. Upload CSV":
+    st.markdown('<div class="upload-subheading">Step 1: Upload your CSV</div>', unsafe_allow_html=True)
+    st.info("Download a sample or choose a CSV file. Select Next to validate it and continue.")
+
     st.markdown('<div class="section-heading">Select your customer reviews file</div>', unsafe_allow_html=True)
     st.markdown(
         '<div class="section-description">Choose a CSV file to begin. You can review the file requirements before uploading.</div>',
@@ -302,6 +354,54 @@ with upload_tab:
             "Column names are case-insensitive. Extra CSV columns are ignored "
             "by the shared upload validator."
         )
+        st.caption(
+            "Raw Google Play exports are accepted as they are: content, score, at, appId "
+            "and reviewId are renamed automatically, and user names and photos are dropped."
+        )
+
+    # Downloadable examples help users understand the expected CSV format.
+    st.markdown('<div class="upload-subheading">Download sample datasets</div>', unsafe_allow_html=True)
+    st.write(
+        "Try Sauti Insights with the examples below. Download a sample, then "
+        "select the downloaded CSV in the uploader."
+    )
+
+    sample_dir = PROJECT_ROOT / "app" / "assets" / "sample_data"
+    valid_sample = sample_dir / "sauti_sample_valid_reviews.csv"
+    mixed_sample = sample_dir / "sauti_sample_mixed_quality_reviews.csv"
+
+    sample_col1, sample_col2 = st.columns(2)
+    with sample_col1:
+        st.markdown("**Valid sample — 30 reviews**")
+        st.caption("A clean dataset for testing a successful upload and validation.")
+        if valid_sample.exists():
+            st.download_button(
+                "Download valid sample CSV",
+                data=valid_sample.read_bytes(),
+                file_name=valid_sample.name,
+                mime="text/csv",
+                use_container_width=True,
+                key="download_valid_sample",
+            )
+        else:
+            st.warning("Sample file missing. Add it to app/assets/sample_data/.")
+
+    with sample_col2:
+        st.markdown("**Mixed-quality sample — 30 reviews**")
+        st.caption("Includes five deliberate data-quality issues to test validation.")
+        if mixed_sample.exists():
+            st.download_button(
+                "Download mixed-quality sample CSV",
+                data=mixed_sample.read_bytes(),
+                file_name=mixed_sample.name,
+                mime="text/csv",
+                use_container_width=True,
+                key="download_mixed_sample",
+            )
+        else:
+            st.warning("Sample file missing. Add it to app/assets/sample_data/.")
+
+    st.divider()
 
     uploaded_file = st.file_uploader(
         "Choose a customer reviews CSV file",
@@ -313,16 +413,23 @@ with upload_tab:
     if uploaded_file is not None:
         st.success(f"File selected: {uploaded_file.name}")
         st.info(
-            "Next step: click **Validate uploaded file**. This checks the "
-            "CSV structure and separates valid reviews from records that need correction."
+            "Select the app if your file does not contain an app column. Click **Next** "
+            "to validate this file and move to the validation stage."
         )
 
+        app_choice = st.selectbox(
+            "Which app are these reviews for? (only used if the file has no app column)",
+            ["Use the app column in the file", *APP_NAMES],
+            key="csv_default_app",
+        )
+        default_app = None if app_choice.startswith("Use the app") else app_choice
+
         if st.button(
-            "Validate uploaded file",
+            "Next →",
             type="primary",
             use_container_width=True,
-            key="validate_uploaded_csv",
-            help="Check the uploaded CSV and identify accepted and rejected records.",
+            key="validate_and_continue_csv",
+            help="Validate the uploaded CSV and continue to the validation results.",
         ):
             # Clear previous results so they cannot be mistaken for this upload.
             st.session_state.pop("uploaded_reviews", None)
@@ -345,15 +452,22 @@ with upload_tab:
                     if raw_data.empty:
                         raise ValueError("The CSV file does not contain any review records.")
 
-                    accepted_data, rejected_data = validate_upload(raw_data)
+                    accepted_data, rejected_data = validate_upload(raw_data, default_app=default_app)
                     st.session_state["uploaded_reviews"] = accepted_data
                     st.session_state["uploaded_rejections"] = rejected_data
                     st.session_state["uploaded_filename"] = uploaded_file.name
 
-                st.success(
-                    "Validation is complete. Open the **Validate Data** tab "
-                    "to review the results and any rejected records."
-                )
+                renamed = accepted_data.attrs.get("column_mapping", [])
+                if renamed:
+                    st.info(
+                        "Columns matched automatically: "
+                        + ", ".join(f"`{m['from']}` → `{m['to']}`" for m in renamed)
+                    )
+                if accepted_data.empty:
+                    st.warning("No records passed validation. Review the rejected records before continuing.")
+                else:
+                    st.session_state["upload_workflow_step"] = WORKFLOW_STEPS[1]
+                    st.rerun()
             except UnicodeDecodeError:
                 st.error("Unable to read the CSV encoding. Please save the file using UTF-8 encoding.")
             except pd.errors.ParserError:
@@ -367,11 +481,18 @@ with upload_tab:
         st.caption("No file selected yet. Upload a CSV file to get started.")
 
 
+    # The upload step's single Next button performs validation and advances.
+
+
 # ============================================================
 # TAB 2: VALIDATION RESULTS
 # ============================================================
 
-with validation_tab:
+if active_step == "2. Validate Data":
+    st.markdown('<div class="upload-subheading">Step 2: Validate your data</div>', unsafe_allow_html=True)
+    st.info("Review accepted and rejected records. Only accepted records can proceed to classification.")
+    st.caption("Want to use a different file? Select **Back** to return to Upload CSV, choose another file, and validate it.")
+
     st.markdown('<div class="section-heading">Review validation results</div>', unsafe_allow_html=True)
     st.markdown(
         '<div class="section-description">See how many records passed validation, inspect rejected rows and download them for correction.</div>',
@@ -379,7 +500,7 @@ with validation_tab:
     )
 
     if "uploaded_reviews" not in st.session_state:
-        st.info("No validation results yet. Go to **Upload CSV**, select a file and click **Validate uploaded file**.")
+        st.info("No validation results yet. return to the **Upload CSV** step, select a file and click **Validate uploaded file**.")
     else:
         accepted_data = st.session_state["uploaded_reviews"]
         rejected_data = st.session_state["uploaded_rejections"]
@@ -424,11 +545,23 @@ with validation_tab:
         st.caption("Validation only prepares records for processing. It does not add anything to the dashboards.")
 
 
+    render_step_navigation(
+        "2. Validate Data",
+        can_continue=(
+            "uploaded_reviews" in st.session_state
+            and not st.session_state["uploaded_reviews"].empty
+        ),
+    )
+
+
 # ============================================================
 # TAB 3: REVIEW CLASSIFICATION
 # ============================================================
 
-with classification_tab:
+if active_step == "3. Classify Reviews":
+    st.markdown('<div class="upload-subheading">Step 3: Classify reviews</div>', unsafe_allow_html=True)
+    st.info("Run the trained NLP model to assign an issue category to each accepted review.")
+
     st.markdown('<div class="section-heading">Generate review categories</div>', unsafe_allow_html=True)
     st.markdown(
         '<div class="section-description">The trained NLP model predicts the issue category for each accepted review.</div>',
@@ -478,11 +611,23 @@ with classification_tab:
             )
 
 
+    render_step_navigation(
+        "3. Classify Reviews",
+        can_continue=(
+            "classified_reviews" in st.session_state
+            and not st.session_state["classified_reviews"].empty
+        ),
+    )
+
+
 # ============================================================
 # TAB 4: SENTIMENT ANALYSIS
 # ============================================================
 
-with sentiment_tab:
+if active_step == "4. Analyse Sentiment":
+    st.markdown('<div class="upload-subheading">Step 4: Analyse sentiment</div>', unsafe_allow_html=True)
+    st.info("Calculate rating-based and text-based sentiment for the classified reviews.")
+
     st.markdown('<div class="section-heading">Analyse customer sentiment</div>', unsafe_allow_html=True)
     st.markdown(
         '<div class="section-description">Calculate sentiment from star ratings and review text, then inspect or download the processed records.</div>',
@@ -548,11 +693,23 @@ with sentiment_tab:
             st.caption("These records now contain validation-approved fields, predicted categories, confidence scores and sentiment results. They have not yet been added to the dashboards.")
 
 
+    render_step_navigation(
+        "4. Analyse Sentiment",
+        can_continue=(
+            "processed_reviews" in st.session_state
+            and not st.session_state["processed_reviews"].empty
+        ),
+    )
+
+
 # ============================================================
 # TAB 5: PUBLISH TO DASHBOARDS
 # ============================================================
 
-with publish_tab:
+if active_step == "5. Publish to Dashboards":
+    st.markdown('<div class="upload-subheading">Step 5: Publish to dashboards</div>', unsafe_allow_html=True)
+    st.info("Review the processed records and publish them to the shared dashboard dataset.")
+
     st.markdown('<div class="section-heading">Add processed reviews to dashboards</div>', unsafe_allow_html=True)
     st.markdown(
         '<div class="section-description">Publish the completed review records so they can be included in Sauti Insights dashboard analysis.</div>',
@@ -607,6 +764,9 @@ with publish_tab:
     st.caption("The uploaded count reflects records currently held by the shared dataset manager.")
 
 
+    # Final step: publishing is the final action; no further navigation button.
+
+
 # ============================================================
 # 12. FOOTER
 # ============================================================
@@ -615,3 +775,4 @@ st.divider()
 st.caption(
     "Sauti Insights | Kenyan Digital Banking Customer Voice Intelligence"
 )
+
