@@ -6,8 +6,10 @@
 
 **Sauti Insights** is an end-to-end Natural Language Processing (NLP) capstone project by **Group 2** that analyses Google Play Store customer reviews for Kenya's three leading mobile banking applications—**Equity Mobile**, **KCB Mobile**, and **MCo-opCash**. Following the **CRISP-DM** methodology, the project transforms unstructured, multilingual customer feedback (English, Kiswahili, Sheng, and emojis) into structured issue categories and actionable product insights.
 
-**Quick Links:** [Streamlit App](https://sautiinsights.streamlit.app/) · [Tableau Dashboards](https://public.tableau.com/app/profile/kevin.ngunjiri/viz/kenya_digital_banking_customer_reviews/DB1-CustomerSatisfactionAnalysis) · [ClickUp Kanban Board](https://app.clickup.com/90152682243/v/b/6-1200970000014832-2)
-
+**Quick Links:**
+- [Streamlit App](https://sautiinsights.streamlit.app/) — *Deployed interactive web app where you can test live review predictions and explore bank trends in your browser without running code.*
+- [Tableau Dashboards](https://public.tableau.com/app/profile/kevin.ngunjiri/viz/kenya_digital_banking_customer_reviews/DB1-CustomerSatisfactionAnalysis) — *Visual charts and dashboards summarizing customer ratings, common complaints, and review patterns.*
+- [ClickUp Kanban Board](https://app.clickup.com/90152682243/v/b/6-1200970000014832-2) — *Project task board showing how Group 2 organized, tracked, and completed work across the project.*
 ---
 
 ## 1. Business Understanding
