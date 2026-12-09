@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
 
+
 SATISFACTION_COLOURS = {"Positive": "#5295F5", "Neutral": "#64C77E", "Negative": "#F58A55"}
 RATING_COLOURS = ["#b2182b", "#ef8a62", "#fddbc7", "#67a9cf", "#2166ac"]
 
@@ -24,8 +25,12 @@ def set_eda_style() -> None:
 
 def _finish(fig, show: bool):
     fig.tight_layout()
+
     if show:
         plt.show()
+        plt.close(fig)
+        return None
+
     return fig
 
 
